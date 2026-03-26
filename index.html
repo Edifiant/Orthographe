@@ -3,820 +3,1129 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OrthoQuest – Maîtrise la Langue</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>OrthoQuest – Collège</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
-  :root {
-    --bg: #0d0e1a;
-    --bg2: #12142a;
-    --card: #1a1d3a;
-    --card2: #20254a;
-    --gold: #f0c040;
-    --gold2: #ffd966;
-    --blue: #4a9eff;
-    --green: #3effa0;
-    --red: #ff5060;
-    --purple: #b06aff;
-    --white: #eeeeff;
-    --muted: #7878aa;
-    --border: rgba(255,255,255,0.07);
-  }
+/* ─── RESET & BASE ─── */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0d18; --bg2:#11132a; --card:#181a30; --card2:#1e2038;
+  --white:#e8e8f8; --muted:#7070a0; --border:rgba(255,255,255,.07);
+  --font-display:'Playfair Display',serif; --font-body:'DM Sans',sans-serif;
+  /* level palette injected by JS */
+  --lv:#2dd4bf; --lv2:#14b8a6; --lv-glow:rgba(45,212,191,.25);
+}
+body{font-family:var(--font-body);background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden}
+a{color:var(--lv);text-decoration:none}
+button{font-family:var(--font-body)}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+/* ─── CANVAS ─── */
+#bg-canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
 
-  body {
-    font-family: 'Nunito', sans-serif;
-    background: var(--bg);
-    color: var(--white);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+/* ─── APP SHELL ─── */
+.app{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:16px}
 
-  /* === PARTICLES BG === */
-  #particles { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+/* ─── SCREENS ─── */
+.screen{display:none;animation:fadeUp .35s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
-  .app { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; padding: 20px; }
+/* ─── GLOBAL COMPONENTS ─── */
+.btn{
+  font-family:var(--font-body);font-weight:700;font-size:.95rem;
+  border:none;border-radius:12px;padding:13px 20px;cursor:pointer;
+  transition:all .2s;letter-spacing:.3px;line-height:1
+}
+.btn-lv{background:linear-gradient(135deg,var(--lv),var(--lv2));color:#0c1010}
+.btn-lv:hover{transform:translateY(-2px);box-shadow:0 6px 22px var(--lv-glow)}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--white);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--lv);color:var(--lv)}
+.btn-full{width:100%;display:block}
 
-  h1, h2, h3 { font-family: 'Cinzel', serif; }
+.chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:50px;padding:4px 12px;font-size:.75rem;color:var(--muted)}
 
-  /* === SCREENS === */
-  .screen { display: none; animation: fadeIn .4s ease; }
-  .screen.active { display: block; }
-  @keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+.section-label{font-size:.72rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin:22px 0 10px}
 
-  /* === HOME === */
-  .logo-block { text-align: center; padding: 30px 0 20px; }
-  .logo-title {
-    font-family: 'Cinzel', serif;
-    font-size: 2.6rem; font-weight: 900;
-    background: linear-gradient(135deg, var(--gold), var(--gold2), #fff09a);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    text-shadow: none;
-    letter-spacing: 2px;
-  }
-  .logo-sub { color: var(--muted); font-size: .95rem; margin-top: 6px; letter-spacing: 1px; }
+/* ─── TOP BAR ─── */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.topbar-back{background:rgba(255,255,255,.06);border:none;color:var(--muted);border-radius:10px;padding:8px 13px;cursor:pointer;font-size:.95rem;transition:all .2s}
+.topbar-back:hover{color:var(--white);background:rgba(255,255,255,.12)}
+.topbar-title{font-family:var(--font-display);font-size:1rem;font-weight:700;flex:1}
+.topbar-xp{font-size:.8rem;color:var(--lv);font-weight:700}
 
-  .rank-card {
-    background: linear-gradient(135deg, var(--card), var(--card2));
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px 24px;
-    margin: 18px 0;
-    display: flex; align-items: center; gap: 18px;
-  }
-  .rank-icon { font-size: 3rem; line-height: 1; }
-  .rank-info { flex: 1; }
-  .rank-name { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); }
-  .rank-xp { font-size: .85rem; color: var(--muted); margin-top: 4px; }
-  .xp-bar-wrap { background: rgba(255,255,255,.08); border-radius: 50px; height: 8px; margin-top: 10px; overflow: hidden; }
-  .xp-bar { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); border-radius: 50px; transition: width .8s cubic-bezier(.4,0,.2,1); }
-  .stats-row { display: flex; gap: 12px; margin: 6px 0; }
-  .stat-pill {
-    flex: 1; background: rgba(255,255,255,.05); border-radius: 10px; padding: 10px 14px; text-align: center;
-    border: 1px solid var(--border);
-  }
-  .stat-pill .val { font-size: 1.4rem; font-weight: 800; color: var(--gold); }
-  .stat-pill .lbl { font-size: .7rem; color: var(--muted); margin-top: 2px; letter-spacing: .5px; }
+/* ─── WELCOME SCREEN ─── */
+.hero{text-align:center;padding:40px 0 28px;position:relative}
+.hero-emblem{font-size:3.5rem;margin-bottom:14px;filter:drop-shadow(0 0 24px var(--lv))}
+.hero-title{font-family:var(--font-display);font-size:2.8rem;font-weight:900;line-height:1.1;
+  background:linear-gradient(135deg,var(--white),var(--lv) 80%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:var(--muted);font-size:.95rem;margin-top:8px}
 
-  .section-title { font-family: 'Cinzel', serif; font-size: .8rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin: 22px 0 10px; }
+.profile-strip{
+  background:linear-gradient(135deg,var(--card),var(--card2));
+  border:1px solid var(--border);border-radius:16px;padding:18px 20px;
+  display:flex;align-items:center;gap:16px;margin-bottom:18px
+}
+.profile-avatar{font-size:2.6rem;line-height:1}
+.profile-info{flex:1;min-width:0}
+.profile-name{font-family:var(--font-display);font-size:1rem;color:var(--lv)}
+.profile-rank{font-size:.78rem;color:var(--muted);margin-top:2px}
+.xp-bar-wrap{background:rgba(255,255,255,.08);border-radius:50px;height:6px;margin-top:8px;overflow:hidden}
+.xp-bar{height:100%;background:linear-gradient(90deg,var(--lv),var(--lv2));border-radius:50px;transition:width .8s ease}
 
-  .cat-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-  .cat-btn {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 18px 12px; text-align: center; cursor: pointer;
-    transition: all .2s; position: relative; overflow: hidden;
-  }
-  .cat-btn:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 8px 24px rgba(240,192,64,.15); }
-  .cat-btn .icon { font-size: 2rem; margin-bottom: 8px; }
-  .cat-btn .name { font-size: .8rem; font-weight: 700; color: var(--white); line-height: 1.3; }
-  .cat-btn .count { font-size: .7rem; color: var(--muted); margin-top: 4px; }
-  .cat-btn .mastery { position: absolute; top: 8px; right: 8px; font-size: .65rem; background: rgba(240,192,64,.2); color: var(--gold); border-radius: 50px; padding: 2px 6px; }
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.stat-box{background:var(--card);border-radius:12px;padding:12px 10px;text-align:center;border:1px solid var(--border)}
+.stat-box .v{font-size:1.5rem;font-weight:800;color:var(--lv)}
+.stat-box .l{font-size:.68rem;color:var(--muted);margin-top:2px;letter-spacing:.5px}
 
-  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
-  .btn {
-    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: .95rem;
-    border: none; border-radius: 12px; padding: 14px 20px; cursor: pointer;
-    transition: all .2s; letter-spacing: .5px;
-  }
-  .btn-gold { background: linear-gradient(135deg, var(--gold), #d4a820); color: #1a1000; }
-  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(240,192,64,.4); }
-  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--white); }
-  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
-  .btn-ghost { background: rgba(255,255,255,.05); color: var(--white); }
-  .btn-ghost:hover { background: rgba(255,255,255,.1); }
-  .btn-full { grid-column: 1 / -1; }
+/* ─── LEVEL SELECTION ─── */
+.levels-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.level-card{
+  border:1.5px solid var(--border);border-radius:18px;padding:20px 16px;
+  cursor:pointer;transition:all .25s;position:relative;overflow:hidden;
+  background:var(--card)
+}
+.level-card:hover{transform:translateY(-4px)}
+.level-card .lv-badge{font-size:2.6rem;margin-bottom:10px}
+.level-card .lv-name{font-family:var(--font-display);font-size:1.3rem;font-weight:700}
+.level-card .lv-desc{font-size:.73rem;color:var(--muted);margin-top:5px;line-height:1.5}
+.level-card .lv-prog{margin-top:10px}
+.level-card .lv-prog-bar{background:rgba(255,255,255,.07);border-radius:50px;height:4px;margin-top:5px;overflow:hidden}
+.level-card .lv-prog-fill{height:100%;border-radius:50px;transition:width .6s ease}
+.level-card .lv-prog-txt{font-size:.68rem;color:var(--muted);display:flex;justify-content:space-between}
+.level-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.level-card:hover::before{opacity:1}
+/* each level has a data-lv attribute styling applied via JS */
 
-  /* === BADGES === */
-  .badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .badge-item { background: var(--card); border-radius: 12px; padding: 12px 8px; text-align: center; border: 1px solid var(--border); }
-  .badge-item.locked { opacity: .35; filter: grayscale(1); }
-  .badge-item .badge-icon { font-size: 1.8rem; }
-  .badge-item .badge-name { font-size: .65rem; color: var(--muted); margin-top: 5px; line-height: 1.3; }
+/* ─── CATEGORY SELECTION ─── */
+.cat-cards{display:flex;flex-direction:column;gap:12px}
+.cat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:18px 20px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:16px
+}
+.cat-card:hover{border-color:var(--lv);background:var(--card2);transform:translateX(4px)}
+.cat-card .cc-icon{font-size:2.2rem;flex-shrink:0}
+.cat-card .cc-info{flex:1}
+.cat-card .cc-name{font-family:var(--font-display);font-size:1.05rem;font-weight:700}
+.cat-card .cc-desc{font-size:.77rem;color:var(--muted);margin-top:3px}
+.cat-card .cc-count{font-size:.7rem;color:var(--lv);margin-top:5px;font-weight:600}
+.cat-card .cc-mastery{font-size:.7rem;background:rgba(255,255,255,.06);border-radius:50px;padding:3px 10px;color:var(--muted)}
 
-  /* === GAME SCREEN === */
-  .game-header {
-    display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
-  }
-  .back-btn {
-    background: rgba(255,255,255,.06); border: none; color: var(--muted);
-    border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 1rem;
-    transition: all .2s;
-  }
-  .back-btn:hover { color: var(--white); background: rgba(255,255,255,.12); }
-  .game-info { flex: 1; }
-  .game-cat { font-size: .75rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
-  .game-prog { font-size: .9rem; font-weight: 700; color: var(--white); }
-  .hearts { display: flex; gap: 4px; }
-  .heart { font-size: 1.2rem; transition: all .3s; }
-  .heart.lost { filter: grayscale(1); opacity: .3; transform: scale(.8); }
+.defi-banner{
+  background:linear-gradient(135deg,rgba(var(--lv-rgb),.12),rgba(var(--lv-rgb),.04));
+  border:1.5px solid rgba(var(--lv-rgb),.3);
+  border-radius:18px;padding:20px;margin-top:16px;text-align:center
+}
+.defi-banner h3{font-family:var(--font-display);font-size:1.1rem;margin-bottom:6px;color:var(--lv)}
+.defi-banner p{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:14px}
 
-  .progress-track { background: rgba(255,255,255,.06); border-radius: 50px; height: 5px; margin-bottom: 22px; overflow: hidden; }
-  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 50px; transition: width .5s ease; }
+/* ─── GAME SCREEN ─── */
+.game-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.game-progress-track{background:rgba(255,255,255,.07);border-radius:50px;height:4px;margin-bottom:20px;overflow:hidden}
+.game-progress-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--lv),var(--lv2));transition:width .5s ease}
 
-  .combo-banner {
-    text-align: center; margin-bottom: 14px; height: 28px;
-    font-weight: 800; font-size: .9rem; letter-spacing: 1px;
-    transition: all .3s;
-  }
-  .combo-banner.show { color: var(--gold); text-shadow: 0 0 20px rgba(240,192,64,.5); }
+.hearts{display:flex;gap:5px;align-items:center}
+.heart{font-size:1.15rem;transition:all .3s}
+.heart.lost{filter:grayscale(1);opacity:.25;transform:scale(.8)}
 
-  .question-card {
-    background: linear-gradient(135deg, var(--card), var(--card2));
-    border: 1px solid var(--border); border-radius: 20px; padding: 28px 26px;
-    margin-bottom: 20px; position: relative; overflow: hidden;
-  }
-  .question-card::before {
-    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: linear-gradient(90deg, var(--blue), var(--purple), var(--gold));
-  }
-  .question-type { font-size: .72rem; color: var(--purple); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; font-weight: 700; }
-  .question-text { font-size: 1.15rem; line-height: 1.7; color: var(--white); }
-  .blank { font-weight: 800; color: var(--gold); background: rgba(240,192,64,.12); border-radius: 6px; padding: 1px 8px; border-bottom: 2px solid var(--gold); }
-  .question-hint { font-size: .78rem; color: var(--muted); margin-top: 10px; font-style: italic; }
+.timer-ring-wrap{display:flex;align-items:center;gap:6px}
+.timer-ring{position:relative;width:38px;height:38px;flex-shrink:0}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:3}
+.timer-ring .tr-bg{stroke:rgba(255,255,255,.1)}
+.timer-ring .tr-fg{stroke:var(--lv);stroke-linecap:round;transition:stroke-dashoffset .1s linear,stroke .4s}
+.timer-val{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:.72rem;font-weight:800}
 
-  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .option-btn {
-    background: rgba(255,255,255,.04); border: 1.5px solid rgba(255,255,255,.1);
-    border-radius: 12px; padding: 14px 16px; cursor: pointer;
-    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700;
-    color: var(--white); text-align: center;
-    transition: all .2s; position: relative; overflow: hidden;
-  }
-  .option-btn:hover { border-color: var(--blue); background: rgba(74,158,255,.1); transform: translateY(-1px); }
-  .option-btn.correct { background: rgba(62,255,160,.15); border-color: var(--green); color: var(--green); animation: pulse-green .4s ease; }
-  .option-btn.wrong { background: rgba(255,80,96,.15); border-color: var(--red); color: var(--red); animation: shake .4s ease; }
-  .option-btn.reveal { background: rgba(62,255,160,.08); border-color: rgba(62,255,160,.3); color: rgba(62,255,160,.6); }
-  .option-btn:disabled { cursor: default; transform: none; }
+.combo-display{height:26px;text-align:center;margin-bottom:12px;transition:all .3s;font-weight:800;font-size:.85rem;letter-spacing:.5px}
+.combo-display.show{color:var(--lv);text-shadow:0 0 16px var(--lv-glow)}
 
-  @keyframes pulse-green { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.q-card{
+  background:linear-gradient(160deg,var(--card),var(--card2));
+  border:1px solid var(--border);border-radius:20px;
+  padding:26px 24px;margin-bottom:18px;position:relative;overflow:hidden
+}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--lv),var(--lv2))}
+.q-type{font-size:.7rem;color:var(--lv);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.q-text{font-size:1.1rem;line-height:1.75;color:var(--white)}
+.q-blank{font-weight:800;color:var(--lv);background:rgba(255,255,255,.06);border-radius:6px;padding:2px 10px;border-bottom:2px solid var(--lv)}
+.q-source{font-size:.72rem;color:var(--muted);margin-top:10px;font-style:italic}
+.q-hint{font-size:.78rem;color:var(--muted);margin-top:8px}
+.q-hint::before{content:'💡 '}
 
-  .feedback-block {
-    background: var(--card); border-radius: 14px; padding: 16px 18px;
-    margin-top: 14px; display: none; border-left: 3px solid;
-    animation: fadeIn .3s ease;
-  }
-  .feedback-block.show { display: block; }
-  .feedback-block.ok { border-color: var(--green); }
-  .feedback-block.ko { border-color: var(--red); }
-  .feedback-title { font-weight: 800; margin-bottom: 4px; font-size: .9rem; }
-  .feedback-block.ok .feedback-title { color: var(--green); }
-  .feedback-block.ko .feedback-title { color: var(--red); }
-  .feedback-expl { font-size: .82rem; color: #aaaacc; line-height: 1.6; }
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{
+  background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:14px 15px;cursor:pointer;
+  font-family:var(--font-body);font-size:1rem;font-weight:600;
+  color:var(--white);text-align:center;transition:all .2s
+}
+.opt:hover:not(:disabled){border-color:var(--lv);background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.opt.correct{background:rgba(62,255,140,.12);border-color:#3eff8c;color:#3eff8c;animation:pop .35s ease}
+.opt.wrong{background:rgba(255,70,80,.12);border-color:#ff4650;color:#ff4650;animation:shake .35s ease}
+.opt.reveal{background:rgba(62,255,140,.06);border-color:rgba(62,255,140,.25);color:rgba(62,255,140,.5)}
+.opt:disabled{cursor:default;transform:none!important}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 
-  .xp-toast {
-    text-align: center; font-weight: 800; font-size: 1.1rem; color: var(--gold);
-    height: 30px; transition: all .3s;
-    text-shadow: 0 0 16px rgba(240,192,64,.5);
-  }
+.feedback{
+  background:var(--card);border-radius:14px;padding:16px 18px;
+  margin-top:14px;border-left:3px solid var(--lv);
+  display:none;animation:fadeUp .3s ease
+}
+.feedback.show{display:block}
+.feedback.ok{border-color:#3eff8c}
+.feedback.ko{border-color:#ff4650}
+.feedback-title{font-weight:800;font-size:.9rem;margin-bottom:5px}
+.feedback.ok .feedback-title{color:#3eff8c}
+.feedback.ko .feedback-title{color:#ff4650}
+.feedback-text{font-size:.82rem;color:#aab;line-height:1.65}
 
-  .next-btn-wrap { margin-top: 14px; }
+.xp-toast{text-align:center;height:28px;font-weight:800;font-size:1rem;margin-top:6px;transition:all .3s}
+.xp-toast.show{color:var(--lv);text-shadow:0 0 18px var(--lv-glow)}
 
-  /* === TIMER === */
-  .timer-wrap { display: flex; align-items: center; gap: 8px; }
-  .timer-ring { position: relative; width: 40px; height: 40px; }
-  .timer-ring svg { transform: rotate(-90deg); }
-  .timer-ring circle { fill: none; stroke-width: 3; }
-  .timer-ring .bg { stroke: rgba(255,255,255,.1); }
-  .timer-ring .fg { stroke: var(--blue); stroke-linecap: round; transition: stroke-dashoffset .1s linear, stroke .3s; }
-  .timer-val { position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size: .75rem; font-weight: 800; color: var(--white); }
+/* ─── RESULT SCREEN ─── */
+.result-hero{text-align:center;padding:32px 10px 20px}
+.result-emoji{font-size:4rem;margin-bottom:12px;display:block;animation:bounceIn .5s ease}
+@keyframes bounceIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.result-title{font-family:var(--font-display);font-size:2rem;color:var(--lv)}
+.result-sub{color:var(--muted);font-size:.9rem;margin-top:6px}
 
-  /* === RESULT SCREEN === */
-  .result-hero { text-align: center; padding: 30px 20px 24px; }
-  .result-emoji { font-size: 4rem; margin-bottom: 12px; animation: bounce .6s ease; }
-  @keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
-  .result-title { font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--gold); margin-bottom: 6px; }
-  .result-sub { color: var(--muted); font-size: .9rem; }
-  .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
-  .result-stat { background: var(--card); border-radius: 14px; padding: 18px 10px; text-align: center; }
-  .result-stat .val { font-size: 2rem; font-weight: 800; }
-  .result-stat .lbl { font-size: .7rem; color: var(--muted); margin-top: 4px; }
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.rs{background:var(--card);border-radius:14px;padding:18px 10px;text-align:center;border:1px solid var(--border)}
+.rs .rv{font-size:1.9rem;font-weight:800}
+.rs .rl{font-size:.68rem;color:var(--muted);margin-top:3px}
 
-  /* === TOAST NOTIFICATION === */
-  .notif {
-    position: fixed; top: 20px; right: 20px; z-index: 100;
-    background: var(--card2); border: 1px solid var(--gold);
-    border-radius: 14px; padding: 14px 18px; min-width: 220px;
-    transform: translateX(120%); transition: transform .4s cubic-bezier(.4,0,.2,1);
-    box-shadow: 0 8px 32px rgba(0,0,0,.5);
-  }
-  .notif.show { transform: translateX(0); }
-  .notif-title { font-weight: 800; color: var(--gold); font-size: .9rem; }
-  .notif-body { font-size: .78rem; color: var(--muted); margin-top: 3px; }
+.badges-won{margin:14px 0}
+.badges-won-title{font-size:.72rem;letter-spacing:1.5px;color:var(--lv);text-transform:uppercase;text-align:center;margin-bottom:10px}
+.badges-won-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.badge-won{background:rgba(255,255,255,.05);border:1px solid var(--lv);border-radius:14px;padding:12px 16px;text-align:center;animation:popBadge .4s ease}
+@keyframes popBadge{0%{transform:scale(0) rotate(-10deg)}80%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+.badge-won .bi{font-size:1.8rem}
+.badge-won .bn{font-size:.68rem;color:var(--lv);margin-top:4px}
 
-  /* === DEFI MODE === */
-  .defi-card {
-    background: linear-gradient(135deg, #2a1040, #1a0a30);
-    border: 1px solid rgba(176,106,255,.3);
-    border-radius: 18px; padding: 22px; margin: 10px 0;
-    text-align: center;
-  }
-  .defi-card h3 { font-family: 'Cinzel', serif; color: var(--purple); margin-bottom: 8px; }
-  .defi-card p { color: var(--muted); font-size: .85rem; line-height: 1.6; }
+/* ─── BADGES DISPLAY (HOME) ─── */
+.badges-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.badge-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;transition:all .2s}
+.badge-item:hover{border-color:var(--lv)}
+.badge-item.locked{opacity:.3;filter:grayscale(1)}
+.badge-item .bi{font-size:1.7rem}
+.badge-item .bn{font-size:.65rem;color:var(--muted);margin-top:5px;line-height:1.3}
 
-  /* === RESPONSIVE === */
-  @media (max-width: 480px) {
-    .cat-grid { grid-template-columns: 1fr 1fr; }
-    .options-grid { grid-template-columns: 1fr; }
-    .logo-title { font-size: 2rem; }
-  }
+/* ─── TOAST NOTIF ─── */
+.notif{
+  position:fixed;top:18px;right:18px;z-index:200;
+  background:var(--card2);border:1.5px solid var(--lv);border-radius:14px;
+  padding:14px 18px;min-width:210px;max-width:280px;
+  transform:translateX(120%);transition:transform .4s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 8px 32px rgba(0,0,0,.6)
+}
+.notif.show{transform:translateX(0)}
+.notif-t{font-weight:800;color:var(--lv);font-size:.88rem}
+.notif-b{font-size:.75rem;color:var(--muted);margin-top:3px}
 
-  /* Glow effects */
-  .glow-gold { text-shadow: 0 0 20px rgba(240,192,64,.5); }
-  .glow-green { text-shadow: 0 0 20px rgba(62,255,160,.4); }
+/* ─── LEVEL-UP OVERLAY ─── */
+.lu-overlay{
+  position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.8);
+  display:none;align-items:center;justify-content:center;flex-direction:column
+}
+.lu-overlay.show{display:flex;animation:fadeUp .3s ease}
+.lu-box{
+  background:var(--card2);border:2px solid var(--lv);border-radius:24px;
+  padding:40px;text-align:center;max-width:340px;width:90%;
+  box-shadow:0 0 60px var(--lv-glow)
+}
+.lu-box h2{font-family:var(--font-display);font-size:1.8rem;color:var(--lv);margin:10px 0 6px}
+.lu-box p{color:var(--muted);font-size:.85rem;margin-bottom:18px}
 
-  /* Stars animation for level up */
-  .levelup-overlay {
-    position: fixed; top:0;left:0;right:0;bottom:0; z-index: 200;
-    background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center;
-    display: none; flex-direction: column; gap: 14px;
-    animation: fadeIn .3s ease;
-  }
-  .levelup-overlay.show { display: flex; }
-  .levelup-box { background: var(--card2); border: 2px solid var(--gold); border-radius: 24px; padding: 40px 50px; text-align: center; }
-  .levelup-box h2 { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--gold); margin: 10px 0 6px; }
-  .levelup-box p { color: var(--muted); }
+/* ─── PROGRESS BAR ANIMATED ─── */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.xp-bar-animated{
+  background-size:200% 100%;
+  background-image:linear-gradient(90deg,var(--lv2),var(--lv),var(--lv2));
+  animation:shimmer 2s infinite linear
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:480px){
+  .levels-grid{grid-template-columns:1fr 1fr}
+  .opts-grid{grid-template-columns:1fr}
+  .hero-title{font-size:2.1rem}
+  .badges-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:360px){
+  .opts-grid{grid-template-columns:1fr}
+  .levels-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<canvas id="particles"></canvas>
+<canvas id="bg-canvas"></canvas>
 
-<!-- NOTIFICATION -->
-<div class="notif" id="notif">
-  <div class="notif-title" id="notif-title"></div>
-  <div class="notif-body" id="notif-body"></div>
-</div>
+<!-- NOTIF -->
+<div class="notif" id="notif"><div class="notif-t" id="notif-t"></div><div class="notif-b" id="notif-b"></div></div>
 
-<!-- LEVEL UP OVERLAY -->
-<div class="levelup-overlay" id="levelup-overlay">
-  <div class="levelup-box">
-    <div style="font-size:3.5rem" id="lu-icon">⚡</div>
-    <h2>NIVEAU SUPÉRIEUR !</h2>
-    <p id="lu-rank" style="font-size:1.1rem;color:var(--gold);margin:8px 0"></p>
-    <p id="lu-sub" style="margin-bottom:16px"></p>
-    <button class="btn btn-gold" onclick="closeLevelUp()">Continuer l'aventure ✨</button>
+<!-- LEVEL UP -->
+<div class="lu-overlay" id="lu-overlay">
+  <div class="lu-box">
+    <div id="lu-icon" style="font-size:3.5rem"></div>
+    <h2>RANG SUPÉRIEUR !</h2>
+    <p id="lu-text"></p>
+    <button class="btn btn-lv btn-full" onclick="closeLU()">Continuer ✨</button>
   </div>
 </div>
 
 <div class="app">
 
-  <!-- ===== HOME SCREEN ===== -->
-  <div class="screen active" id="screen-home">
-    <div class="logo-block">
-      <div class="logo-title">OrthoQuest</div>
-      <div class="logo-sub">Maîtrise la langue française ✦ 3ème</div>
-    </div>
-
-    <div class="rank-card">
-      <div class="rank-icon" id="home-rank-icon">🧙</div>
-      <div class="rank-info">
-        <div class="rank-name" id="home-rank-name">Apprenti Linguiste</div>
-        <div class="rank-xp" id="home-xp-text">0 / 300 XP pour le rang suivant</div>
-        <div class="xp-bar-wrap"><div class="xp-bar" id="home-xp-bar" style="width:0%"></div></div>
-      </div>
-    </div>
-
-    <div class="stats-row">
-      <div class="stat-pill"><div class="val" id="stat-xp">0</div><div class="lbl">XP Total</div></div>
-      <div class="stat-pill"><div class="val" id="stat-streak">0</div><div class="lbl">🔥 Série</div></div>
-      <div class="stat-pill"><div class="val" id="stat-correct">0</div><div class="lbl">✅ Réponses</div></div>
-    </div>
-
-    <div class="section-title">Choisir une Discipline</div>
-    <div class="cat-grid">
-      <div class="cat-btn" onclick="startGame('verbes')">
-        <div class="icon">⚔️</div>
-        <div class="name">Terminaisons Verbales</div>
-        <div class="count" id="cat-verbes-count">15 questions</div>
-        <div class="mastery" id="cat-verbes-mastery">–</div>
-      </div>
-      <div class="cat-btn" onclick="startGame('accords')">
-        <div class="icon">🛡️</div>
-        <div class="name">Accords GN & GV</div>
-        <div class="count" id="cat-accords-count">15 questions</div>
-        <div class="mastery" id="cat-accords-mastery">–</div>
-      </div>
-      <div class="cat-btn" onclick="startGame('homophones')">
-        <div class="icon">🔮</div>
-        <div class="name">Homophones</div>
-        <div class="count" id="cat-homophones-count">15 questions</div>
-        <div class="mastery" id="cat-homophones-mastery">–</div>
-      </div>
-    </div>
-
-    <div class="section-title">Mode Spécial</div>
-    <div class="defi-card">
-      <h3>⚡ Défi Chrono</h3>
-      <p>10 questions mixtes — 15 secondes par question. XP doublé en cas de victoire. Testez votre vitesse !</p>
-      <button class="btn btn-outline" style="margin-top:14px;width:100%" onclick="startGame('defi')">Lancer le Défi ⚡</button>
-    </div>
-
-    <div class="section-title">Parchemins & Récompenses</div>
-    <div class="badge-grid" id="badge-grid"></div>
+<!-- ══════════════ HOME ══════════════ -->
+<div class="screen active" id="s-home">
+  <div class="hero">
+    <div class="hero-emblem" id="home-emblem">📜</div>
+    <div class="hero-title">OrthoQuest</div>
+    <div class="hero-sub">Maîtrise la langue française · Collège</div>
   </div>
 
-  <!-- ===== GAME SCREEN ===== -->
-  <div class="screen" id="screen-game">
-    <div class="game-header">
-      <button class="back-btn" onclick="goHome()">← Retour</button>
-      <div class="game-info">
-        <div class="game-cat" id="game-cat-label">Terminaisons Verbales</div>
-        <div class="game-prog" id="game-prog">Question 1 / 10</div>
-      </div>
-      <div class="timer-wrap" id="timer-wrap" style="display:none">
-        <div class="timer-ring">
-          <svg width="40" height="40" viewBox="0 0 40 40">
-            <circle class="bg" cx="20" cy="20" r="17"/>
-            <circle class="fg" id="timer-circle" cx="20" cy="20" r="17" stroke-dasharray="107" stroke-dashoffset="0"/>
-          </svg>
-          <div class="timer-val" id="timer-val">15</div>
-        </div>
-      </div>
-      <div class="hearts" id="hearts-display"></div>
+  <div class="profile-strip">
+    <div class="profile-avatar" id="home-avatar">🧙</div>
+    <div class="profile-info">
+      <div class="profile-name" id="home-rank">Apprenti Linguiste</div>
+      <div class="profile-rank" id="home-rank-sub">Niveau global</div>
+      <div class="xp-bar-wrap"><div class="xp-bar xp-bar-animated" id="home-xp-bar" style="width:0%"></div></div>
     </div>
-
-    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
-
-    <div class="combo-banner" id="combo-banner"></div>
-
-    <div class="question-card">
-      <div class="question-type" id="q-type"></div>
-      <div class="question-text" id="q-text"></div>
-      <div class="question-hint" id="q-hint"></div>
-    </div>
-
-    <div class="options-grid" id="options-grid"></div>
-    <div class="feedback-block" id="feedback-block">
-      <div class="feedback-title" id="feedback-title"></div>
-      <div class="feedback-expl" id="feedback-expl"></div>
-    </div>
-    <div class="xp-toast" id="xp-toast"></div>
-    <div class="next-btn-wrap"><button class="btn btn-gold btn-full" id="next-btn" style="display:none" onclick="nextQuestion()">Question suivante →</button></div>
-  </div>
-
-  <!-- ===== RESULT SCREEN ===== -->
-  <div class="screen" id="screen-result">
-    <div class="result-hero">
-      <div class="result-emoji" id="result-emoji">🏆</div>
-      <div class="result-title" id="result-title">Excellent !</div>
-      <div class="result-sub" id="result-sub"></div>
-    </div>
-    <div class="result-stats">
-      <div class="result-stat"><div class="val" id="r-correct" style="color:var(--green)">0</div><div class="lbl">Bonnes Réponses</div></div>
-      <div class="result-stat"><div class="val" id="r-xp" style="color:var(--gold)">0</div><div class="lbl">XP Gagnés</div></div>
-      <div class="result-stat"><div class="val" id="r-streak" style="color:var(--purple)">0</div><div class="lbl">Meilleure Série</div></div>
-    </div>
-    <div id="result-badges" style="margin:10px 0"></div>
-    <div class="action-row" style="margin-top:16px">
-      <button class="btn btn-gold" onclick="replayGame()">Rejouer ↺</button>
-      <button class="btn btn-ghost" onclick="goHome()">Accueil 🏠</button>
+    <div style="text-align:right;flex-shrink:0">
+      <div style="font-size:1.3rem;font-weight:800;color:var(--lv)" id="home-xp-val">0</div>
+      <div style="font-size:.65rem;color:var(--muted)">XP total</div>
     </div>
   </div>
 
+  <div class="stats-row">
+    <div class="stat-box"><div class="v" id="s-streak">0</div><div class="l">🔥 Meilleure série</div></div>
+    <div class="stat-box"><div class="v" id="s-correct">0</div><div class="l">✅ Bonnes rép.</div></div>
+    <div class="stat-box"><div class="v" id="s-sessions">0</div><div class="l">📖 Sessions</div></div>
+  </div>
+
+  <div class="section-label">Choisir ton niveau</div>
+  <div class="levels-grid" id="levels-grid"></div>
+
+  <div class="section-label">Parchemins débloqués</div>
+  <div class="badges-grid" id="badges-grid"></div>
 </div>
 
+<!-- ══════════════ LEVEL MENU ══════════════ -->
+<div class="screen" id="s-level">
+  <div class="topbar">
+    <button class="topbar-back" onclick="show('s-home')">← Retour</button>
+    <div class="topbar-title" id="lm-title"></div>
+    <div class="topbar-xp" id="lm-xp"></div>
+  </div>
+
+  <div id="lm-banner" style="text-align:center;margin-bottom:18px">
+    <div id="lm-icon" style="font-size:3rem;margin-bottom:8px"></div>
+    <div id="lm-name" style="font-family:var(--font-display);font-size:1.6rem;font-weight:700"></div>
+    <div id="lm-desc" style="font-size:.82rem;color:var(--muted);margin-top:6px;line-height:1.6;padding:0 10px"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap" id="lm-chips"></div>
+  </div>
+
+  <div class="section-label">Disciplines</div>
+  <div class="cat-cards" id="cat-cards"></div>
+
+  <div class="defi-banner" id="defi-banner">
+    <h3>⚡ Défi Éclair</h3>
+    <p id="defi-desc">15 questions mixtes · 15 secondes par question · XP doublé</p>
+    <button class="btn btn-lv" onclick="startGame('defi')" style="min-width:200px">Lancer le défi ⚡</button>
+  </div>
+</div>
+
+<!-- ══════════════ GAME ══════════════ -->
+<div class="screen" id="s-game">
+  <div class="game-header">
+    <button class="topbar-back" onclick="confirmQuit()">✕</button>
+    <div style="flex:1">
+      <div style="font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase" id="g-cat-label"></div>
+      <div style="font-size:.9rem;font-weight:700" id="g-prog">Question 1/10</div>
+    </div>
+    <div id="g-timer-wrap" style="display:none">
+      <div class="timer-ring">
+        <svg width="38" height="38" viewBox="0 0 38 38">
+          <circle class="tr-bg" cx="19" cy="19" r="16"/>
+          <circle class="tr-fg" id="tr-fg" cx="19" cy="19" r="16" stroke-dasharray="100.5" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-val" id="tr-val">15</div>
+      </div>
+    </div>
+    <div class="hearts" id="g-hearts"></div>
+  </div>
+
+  <div class="game-progress-track"><div class="game-progress-fill" id="g-prog-fill" style="width:0%"></div></div>
+  <div class="combo-display" id="g-combo"></div>
+
+  <div class="q-card">
+    <div class="q-type" id="q-type"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-source" id="q-source"></div>
+    <div class="q-hint" id="q-hint"></div>
+  </div>
+
+  <div class="opts-grid" id="opts-grid"></div>
+  <div class="feedback" id="feedback">
+    <div class="feedback-title" id="fb-title"></div>
+    <div class="feedback-text" id="fb-text"></div>
+  </div>
+  <div class="xp-toast" id="xp-toast"></div>
+
+  <div style="margin-top:14px">
+    <button class="btn btn-lv btn-full" id="next-btn" style="display:none" onclick="nextQ()">
+      Question suivante →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════ RESULTS ══════════════ -->
+<div class="screen" id="s-result">
+  <div class="result-hero">
+    <span class="result-emoji" id="r-emoji">🏆</span>
+    <div class="result-title" id="r-title">Excellent !</div>
+    <div class="result-sub" id="r-sub"></div>
+  </div>
+  <div class="result-stats">
+    <div class="rs"><div class="rv" id="r-correct" style="color:#3eff8c">0</div><div class="rl">Bonnes réponses</div></div>
+    <div class="rs"><div class="rv" id="r-xp" style="color:var(--lv)">+0</div><div class="rl">XP gagnés</div></div>
+    <div class="rs"><div class="rv" id="r-streak" style="color:#f0a040">0</div><div class="rl">Meilleure série</div></div>
+  </div>
+  <div class="badges-won" id="new-badges" style="display:none">
+    <div class="badges-won-title">🏅 Nouveaux Parchemins</div>
+    <div class="badges-won-row" id="new-badges-row"></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px">
+    <button class="btn btn-lv" onclick="replayGame()">Rejouer ↺</button>
+    <button class="btn btn-ghost" onclick="show('s-level')">Disciplines 📚</button>
+    <button class="btn btn-ghost btn-full" onclick="show('s-home')">Accueil 🏠</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
 <script>
-// ===================== DATA =====================
-const RANKS = [
-  { name: "Apprenti Linguiste", icon: "🧙", min: 0, max: 300 },
-  { name: "Sorcier des Mots",   icon: "⚡", min: 300, max: 700 },
-  { name: "Archimage Grammatical", icon: "🔥", min: 700, max: 1500 },
-  { name: "Maître de la Langue",   icon: "💎", min: 1500, max: 9999 },
-];
+/* ════════════════════════════════════════
+   DATA — Questions par niveau et catégorie
+   ════════════════════════════════════════ */
 
-const BADGES = [
-  { id: "first_blood", icon: "🎯", name: "Premier Coup",  cond: s => s.totalCorrect >= 1 },
-  { id: "streak5",    icon: "🔥", name: "Série x5",      cond: s => s.bestStreak >= 5 },
-  { id: "xp100",      icon: "💫", name: "100 XP",        cond: s => s.xp >= 100 },
-  { id: "xp300",      icon: "⭐", name: "300 XP",        cond: s => s.xp >= 300 },
-  { id: "verbes_ok",  icon: "⚔️", name: "Maître Verbes", cond: s => (s.mastery.verbes||0) >= 70 },
-  { id: "accords_ok", icon: "🛡️", name: "Maître Accords",cond: s => (s.mastery.accords||0) >= 70 },
-  { id: "homo_ok",    icon: "🔮", name: "Maître Homo.",  cond: s => (s.mastery.homophones||0) >= 70 },
-  { id: "perfect",    icon: "💎", name: "Sans Faute",    cond: s => s.lastPerfect === true },
-];
+const DB = {
+'6e':{
+  label:'6ème', badge:'🌿', color:'#2dd4bf', color2:'#0d9488', colorRGB:'45,212,191',
+  desc:'Bases essentielles : présent de l\'indicatif, accords simples et homophones du quotidien.',
+  rankLabels:['Élève Studieux','Lettré en Herbe','Apprenti Grammairien','Maître des Bases'],
+  rankIcons:['📖','✒️','🔍','⭐'],
+  rankXP:[0,150,400,800],
+  cats:{
+    verbes:{
+      label:'Présent de l\'indicatif', icon:'✏️',
+      desc:'Conjuguez correctement au présent',
+      questions:[
+        {type:'Conjugaison – présent',text:'Les enfants ___ dans la cour de récréation.',opts:['joue','jouent','jouez','jouons'],ans:1,hint:'Quel est le sujet ? Combien sont-ils ?',expl:'«Les enfants» est un sujet à la 3ᵉ personne du <strong>pluriel</strong> → <strong>jouent</strong>. Ne pas oublier le -ent.',src:''},
+        {type:'Conjugaison – présent',text:'Tu ___ un livre très intéressant en ce moment.',opts:['lis','lit','lisent','lisons'],ans:0,hint:'Quelle est la personne du sujet «tu» ?',expl:'<em>Lire</em> à la 2ᵉ personne du singulier = <strong>lis</strong>. Les verbes du 3ᵉ groupe prennent -s pour «tu» au présent.',src:''},
+        {type:'Conjugaison – présent',text:'Mon chat ___ sur le canapé toute la journée.',opts:['dort','dors','dorment','dormez'],ans:0,hint:'Le sujet «mon chat» est à la 3ᵉ personne du singulier.',expl:'3ᵉ personne du singulier de <em>dormir</em> = <strong>dort</strong>. Terminaison -t pour «il/elle» avec les verbes du 3ᵉ groupe.',src:''},
+        {type:'Conjugaison – présent',text:'Nous ___ nos devoirs avant de regarder la télévision.',opts:['faites','font','faisons','fais'],ans:2,hint:'1ʳᵉ personne du pluriel = «nous».',expl:'1ʳᵉ personne du pluriel de <em>faire</em> = <strong>faisons</strong>. Attention, <em>faire</em> est irrégulier !',src:''},
+        {type:'Conjugaison – présent',text:'Vous ___ trop vite pour que je vous comprenne.',opts:['parlez','parle','parlent','parlons'],ans:0,hint:'Quelle terminaison pour «vous» au présent ?',expl:'2ᵉ personne du pluriel = terminaison <strong>-ez</strong> → <strong>parlez</strong>.',src:''},
+        {type:'Conjugaison – présent',text:'Je ___ au football chaque mercredi après-midi.',opts:['jou','joues','joue','jouent'],ans:2,hint:'1ʳᵉ personne du singulier, verbe en -er.',expl:'1ʳᵉ personne du singulier de <em>jouer</em> = <strong>joue</strong>. Les verbes en -er prennent -e (sans -s) pour «je» au présent.',src:''},
+        {type:'Conjugaison – présent',text:'Ils ___ toujours les premiers arrivés en classe.',opts:['est','sont','suis','sommes'],ans:1,hint:'Forme du verbe «être» à la 3ᵉ personne du pluriel.',expl:'3ᵉ personne du pluriel du verbe <em>être</em> = <strong>sont</strong>. Forme irrégulière à mémoriser.',src:''},
+        {type:'Conjugaison – présent',text:'Elle ___ une belle robe bleue pour la fête.',opts:['portes','porte','portent','portez'],ans:1,hint:'Le sujet «elle» est à la 3ᵉ personne du singulier.',expl:'3ᵉ personne du singulier de <em>porter</em> = <strong>porte</strong>. Les verbes en -er ne prennent pas de -s pour «il/elle».',src:''},
+        {type:'Conjugaison – présent',text:'Les oiseaux ___ dans le ciel au coucher du soleil.',opts:['vole','volent','volons','volez'],ans:1,hint:'«Les oiseaux» = 3ᵉ personne du pluriel.',expl:'<em>Voler</em> à la 3ᵉ pers. du pluriel = <strong>volent</strong>. Terminaison -ent pour «ils/elles».',src:''},
+        {type:'Conjugaison – présent',text:'Mon ami et moi ___ souvent à la même bibliothèque.',opts:['va','vais','allons','allez'],ans:2,hint:'«Mon ami et moi» = nous deux = 1ʳᵉ personne du pluriel.',expl:'«Mon ami et moi» équivaut à «nous» → 1ʳᵉ pers. du pluriel de <em>aller</em> = <strong>allons</strong>.',src:''},
+      ]
+    },
+    accords:{
+      label:'Accords simples', icon:'🔗',
+      desc:'Genre et nombre des noms et adjectifs',
+      questions:[
+        {type:'Accord du nom',text:'Les petits ___ jouent dans le jardin.',opts:['enfant','enfants','enfante','enfantes'],ans:1,hint:'Après «les», le nom est-il singulier ou pluriel ?',expl:'Après «les», le nom est au pluriel → on ajoute <strong>-s</strong> : <em>enfants</em>.',src:''},
+        {type:'Accord de l\'adjectif',text:'Cette fleur est très ___.',opts:['beau','belle','belles','beaux'],ans:1,hint:'«Fleur» est de quel genre ? Quel nombre ?',expl:'«Fleur» est <strong>féminin singulier</strong> → adjectif féminin singulier : <strong>belle</strong>.',src:''},
+        {type:'Accord de l\'adjectif',text:'Les lions sont des animaux ___.',opts:['sauvage','sauvages','sauvagée','sauvagés'],ans:1,hint:'«Des animaux» est masculin pluriel.',expl:'«Des animaux» est masculin pluriel → <strong>sauvages</strong> (on ajoute seulement un -s, sans -e car masculin).',src:''},
+        {type:'Accord de l\'adjectif',text:'Ma petite sœur est très ___.',opts:['content','contente','contents','contentes'],ans:1,hint:'«Sœur» est féminin singulier.',expl:'«Sœur» est <strong>féminin singulier</strong> → <strong>contente</strong>. On ajoute -e au masculin <em>content</em>.',src:''},
+        {type:'Accord de l\'adjectif',text:'J\'ai acheté des crayons de couleur ___.',opts:['coloré','colorés','colorée','colorées'],ans:1,hint:'«Des crayons» est masculin pluriel.',expl:'«Des crayons» est <strong>masculin pluriel</strong> → <strong>colorés</strong>. Accord : masculin (pas de -e) + pluriel (-s).',src:''},
+        {type:'Accord de l\'adjectif',text:'Nous avons regardé une émission très ___.',opts:['intéressant','intéressante','intéressants','intéressantes'],ans:1,hint:'«Émission» est de quel genre ?',expl:'«Émission» est <strong>féminin singulier</strong> → <strong>intéressante</strong>. On ajoute -e au masculin <em>intéressant</em>.',src:''},
+        {type:'Accord de l\'adjectif',text:'Les routes sont ___ en hiver.',opts:['glissant','glissants','glissante','glissantes'],ans:3,hint:'«Les routes» est féminin pluriel.',expl:'«Les routes» est <strong>féminin pluriel</strong> → <strong>glissantes</strong>. Double accord : féminin (-e) + pluriel (-s).',src:''},
+        {type:'Accord avec plusieurs sujets',text:'Mon frère et ma sœur sont ___.',opts:['fatigué','fatiguée','fatigués','fatiguées'],ans:2,hint:'Deux sujets de genres différents : quelle règle ?',expl:'Quand plusieurs sujets de genres différents se coordonnent, on utilise le <strong>masculin pluriel</strong> : <strong>fatigués</strong>.',src:''},
+        {type:'Accord du nom',text:'Les ___ de la forêt sont magnifiques en automne.',opts:['arbre','arbres','arbre\'s','arbrees'],ans:1,hint:'«Les» annonce un pluriel.',expl:'Après «les», le nom prend un <strong>-s</strong> : <em>arbres</em>.',src:''},
+        {type:'Accord de l\'adjectif',text:'Ces petites ___ courent très vite.',opts:['fille','filles','filles\'','filles s'],ans:1,hint:'«Ces» annonce un pluriel.',expl:'Après «ces», le nom est au pluriel : <strong>filles</strong>.',src:''},
+      ]
+    },
+    homophones:{
+      label:'Homophones de base', icon:'👂',
+      desc:'a/à · on/ont · et/est · ou/où · son/sont',
+      questions:[
+        {type:'Homophone a / à',text:'Mon père ___ acheté un vélo rouge pour mon anniversaire.',opts:['a','à','ah','as'],ans:0,hint:'Peut-on remplacer par «avait» ?',expl:'<strong>a</strong> = verbe <em>avoir</em> → on peut remplacer par «avait». <em>À</em> est une préposition (impossible de remplacer par «avait»).',src:''},
+        {type:'Homophone a / à',text:'Je vais ___ l\'école à pied chaque matin.',opts:['a','à','ah','as'],ans:1,hint:'S\'agit-il d\'une préposition indiquant la direction ?',expl:'<strong>à</strong> est ici une préposition de lieu. On ne peut pas remplacer par «avait» → <em>à</em> avec accent.',src:''},
+        {type:'Homophone on / ont',text:'Les oiseaux ___ chanté toute la matinée.',opts:['on','ont','an','han'],ans:1,hint:'Peut-on remplacer par «ils ont» ?',expl:'<strong>ont</strong> = verbe <em>avoir</em> à la 3ᵉ pers. du pluriel. Astuce : si on peut remplacer par «ils ont» → <em>ont</em>.',src:''},
+        {type:'Homophone on / ont',text:'___ entend la cloche sonner depuis le village.',opts:['On','Ont','An','Han'],ans:0,hint:'S\'agit-il d\'un pronom ou du verbe avoir ?',expl:'<strong>On</strong> est un pronom indéfini (= quelqu\'un). Il prend un verbe au singulier. Ne pas confondre avec <em>ont</em> (ils ont).',src:''},
+        {type:'Homophone est / et',text:'Le ciel ___ très bleu aujourd\'hui.',opts:['est','et','aie','ai'],ans:0,hint:'Peut-on remplacer par «était» ?',expl:'<strong>est</strong> = verbe <em>être</em> (on peut remplacer par «était»). <em>Et</em> est une conjonction qui relie deux éléments.',src:''},
+        {type:'Homophone est / et',text:'J\'aime les fraises ___ les framboises.',opts:['est','et','ai','eh'],ans:1,hint:'S\'agit-il d\'une conjonction reliant deux choses ?',expl:'<strong>et</strong> est une conjonction de coordination. On ne peut pas remplacer par «était».',src:''},
+        {type:'Homophone ou / où',text:'Tu vas ___ tu veux pour tes vacances.',opts:['ou','où','ouh','ou!'],ans:1,hint:'Peut-on remplacer par «là où» ?',expl:'<strong>Où</strong> (avec accent grave) indique un lieu. On peut remplacer par «là où».',src:''},
+        {type:'Homophone ou / où',text:'Tu préfères le chocolat ___ la vanille ?',opts:['ou','où','ouh','au'],ans:0,hint:'S\'agit-il d\'un choix entre deux options ?',expl:'<strong>Ou</strong> (sans accent) exprime un choix (= «ou bien»).',src:''},
+        {type:'Homophone son / sont',text:'C\'est ___ livre préféré depuis toujours.',opts:['son','sont','sons','ont'],ans:0,hint:'S\'agit-il d\'un déterminant possessif ou du verbe être ?',expl:'<strong>son</strong> est un déterminant possessif (= «mon/ton»). <em>Sont</em> = verbe être à la 3ᵉ pers. du pluriel.',src:''},
+        {type:'Homophone son / sont',text:'Les fleurs ___ belles dans ce jardin.',opts:['son','sont','sons','ont'],ans:1,hint:'Peut-on remplacer par «étaient» ?',expl:'<strong>sont</strong> = verbe <em>être</em> (remplaçable par «étaient»). <em>Son</em> est un déterminant possessif.',src:''},
+      ]
+    }
+  }
+},
 
-const QUESTIONS = {
-  verbes: [
-    { type:"Terminaison verbale", text:'Mademoiselle Pontal ___ un petit ruban couleur de rose.', blank:"___", opts:["perdi","perdit","perdait","perdis"], ans:1, hint:"Passé simple, 3ᵉ personne du singulier.", expl:"Au passé simple, <em>perdre</em> à la 3ᵉ personne donne <strong>perdit</strong>. La terminaison -it indique la 3ᵉ pers. sing." },
-    { type:"Terminaison verbale", text:'Beaucoup d\'autres choses ___ à ma portée.', blank:"___", opts:["était","étaient","soit","soient"], ans:1, hint:"Accord avec le sujet pluriel.", expl:"«Beaucoup d'autres choses» est pluriel, le verbe s'accorde : <strong>étaient</strong>." },
-    { type:"Terminaison verbale", text:'Je le ___ et comme je ne le cachais pas, on me retrouva.', blank:"___", opts:["vola","voulus","volai","volais"], ans:2, hint:"Passé simple, 1ʳᵉ personne du singulier.", expl:"Au passé simple, <em>voler</em> à la 1ʳᵉ pers. sing. = <strong>volai</strong>. Attention : ne pas confondre avec l'imparfait <em>volais</em>." },
-    { type:"Terminaison verbale", text:'On ___ savoir où je l\'avais pris.', blank:"___", opts:["voulu","voulut","voulus","voulûmes"], ans:1, hint:"Passé simple, 3ᵉ personne du singulier.", expl:"Au passé simple, <em>vouloir</em> à la 3ᵉ pers. sing. = <strong>voulut</strong>." },
-    { type:"Terminaison verbale", text:'Je me ___ et je balbutiai quelques mots.', blank:"___", opts:["trouble","troublai","troublas","troubla"], ans:1, hint:"Passé simple, 1ʳᵉ personne.", expl:"Au passé simple, <em>troubler</em> à la 1ʳᵉ pers. sing. = <strong>troublai</strong>. Terminaison en -ai." },
-    { type:"Terminaison verbale", text:'Je ___ en rougissant que c\'est Marion qui me l\'avait donné.', blank:"___", opts:["dît","dit","dis","dise"], ans:2, hint:"Passé simple, 1ʳᵉ personne du singulier de « dire ».", expl:"<em>Dire</em> au passé simple, 1ʳᵉ pers. sing. = <strong>dis</strong>. La 3ᵉ pers. serait <em>dit</em>." },
-    { type:"Terminaison verbale", text:'Elle avait ___ la sienne avant de repartir.', blank:"___", opts:["renvoyée","renvoyé","renvoyer","renvoi"], ans:1, hint:"Participe passé conjugué avec « avoir ».", expl:"Le COD «la sienne» est placé après le verbe : pas d'accord. On écrit <strong>renvoyé</strong> (et non renvoyée)." },
-    { type:"Terminaison verbale", text:'Il me ___ de me justifier devant tout le monde.', blank:"___", opts:["fallait","faillait","falait","fallûtes"], ans:0, hint:"Imparfait du verbe « falloir ».", expl:"L'imparfait de <em>falloir</em> = <strong>fallait</strong>. Ce verbe impersonnel n'a qu'une seule forme." },
-    { type:"Terminaison verbale", text:'Quand il ___ la porte, tout le monde se retourna.', blank:"___", opts:["ouvrit","ouvert","ouvra","ouvrit"], ans:0, hint:"Passé simple, 3ᵉ personne de « ouvrir ».", expl:"Au passé simple, <em>ouvrir</em> à la 3ᵉ pers. = <strong>ouvrit</strong>. Les verbes en -ir font -it au passé simple." },
-    { type:"Terminaison verbale", text:'Nous ___ à Paris depuis déjà un mois.', blank:"___", opts:["somme","sommes","somes","sont"], ans:1, hint:"Présent de l'indicatif, 1ʳᵉ personne du pluriel.", expl:"La 1ʳᵉ pers. du pluriel de <em>être</em> au présent = <strong>sommes</strong>. Ne pas oublier le -s final." },
-    { type:"Terminaison verbale", text:'Elle ___ chaque soir dans sa chambre.', blank:"___", opts:["rentra","rentrait","rentrais","rentrât"], ans:1, hint:"Quelle action se répétait dans le passé ?", expl:"L'imparfait exprime une action habituelle ou répétée dans le passé. 3ᵉ pers. = <strong>rentrait</strong>." },
-    { type:"Terminaison verbale", text:'Les élèves ___ leurs réponses sur la feuille.', blank:"___", opts:["notait","notèrent","nota","notais"], ans:1, hint:"Passé simple, 3ᵉ personne du pluriel.", expl:"Au passé simple avec un sujet pluriel, <em>noter</em> donne <strong>notèrent</strong>. Terminaison -èrent pour les verbes du 1ᵉʳ groupe." },
-    { type:"Terminaison verbale", text:'Je lui ___ la vérité sans hésiter.', blank:"___", opts:["dirai","dirait","dirais","dira"], ans:0, hint:"Futur de l'indicatif, 1ʳᵉ personne.", expl:"Au futur, <em>dire</em> à la 1ʳᵉ pers. sing. = <strong>dirai</strong>. Terminaison -ai au futur simple." },
-    { type:"Terminaison verbale", text:'Que tu ___ la vérité ou non, cela ne change rien.', blank:"___", opts:["dis","dise","dit","dire"], ans:1, hint:"Subjonctif présent, 2ᵉ personne.", expl:"Après «que», on emploie le subjonctif : <em>que tu <strong>dises</strong></em>... Hmm ici la forme correcte est <strong>dise</strong> (2ᵉ pers. sing. subjonctif de <em>dire</em>)." },
-    { type:"Terminaison verbale", text:'Nous ___ tous ses conseils avec attention.', blank:"___", opts:["suivîmes","suivimes","suivîtes","suivirent"], ans:0, hint:"Passé simple, 1ʳᵉ personne du pluriel de « suivre ».", expl:"Au passé simple, <em>suivre</em> à la 1ʳᵉ pers. du pluriel = <strong>suivîmes</strong> (avec accent circonflexe)." },
-  ],
-  accords: [
-    { type:"Accord du groupe nominal", text:'Ô femmes, devenez plus ___, plus modestes et plus généreuses.', blank:"___", opts:["simple","simples","simplement","simpliste"], ans:1, hint:"L'adjectif s'accorde avec « femmes ».", expl:"«Femmes» est féminin pluriel → <strong>simples</strong>. L'adjectif attribut s'accorde toujours avec le sujet." },
-    { type:"Accord du participe passé", text:'Il me semble vous voir toutes ___ autour de moi.', blank:"___", opts:["réunie","réunies","réuni","réunis"], ans:1, hint:"Accord avec « vous » (des femmes, donc féminin pluriel).", expl:"«Toutes» et «vous» renvoient à des femmes → féminin pluriel : <strong>réunies</strong>." },
-    { type:"Accord après « faire »", text:'Me faire ___ bien cher l\'audace de vous donner des avis.', blank:"___", opts:["payé","payés","payer","payée"], ans:2, hint:"Que met-on après « faire » suivi d'un infinitif ?", expl:"Après le verbe <em>faire</em>, on emploie toujours l'<strong>infinitif</strong> : <em>faire payer</em>. Le participe passé serait incorrect." },
-    { type:"Accord du participe présent", text:'Des furies ___ ma malheureuse existence et me poursuivant jusqu\'ici.', blank:"___", opts:["poursuivant","poursuivants","poursuivantes","poursuivante"], ans:0, hint:"Le participe présent est-il variable ?", expl:"Le participe présent est toujours <strong>invariable</strong> : <em>poursuivant</em>. Il ne prend jamais de marque de genre ni de nombre." },
-    { type:"Infinitif ou participe ?", text:'Je n\'ai que des défauts à ___ au grand jour.', blank:"___", opts:["montrer","montré","montrés","montrée"], ans:0, hint:"Après une préposition + verbe, quelle forme utilise-t-on ?", expl:"Après «à», on emploie l'<strong>infinitif</strong> : <em>à montrer</em>. L'infinitif est ici complément du nom <em>défauts</em>." },
-    { type:"Accord du groupe nominal", text:'Les maisons ___ si hautes qu\'on jugerait qu\'elles ne sont habitées que par des astrologues.', blank:"___", opts:["est","sont","sois","soient"], ans:1, hint:"Accord avec « les maisons ».", expl:"«Les maisons» est féminin pluriel → <strong>sont</strong>. L'accord se fait avec le sujet réel du verbe." },
-    { type:"Accord de l'adjectif", text:'Une ville ___ en l\'air, qui a six ou sept maisons les unes sur les autres.', blank:"___", opts:["bâti","bâtis","bâtie","bâties"], ans:2, hint:"Accord avec « une ville » (genre et nombre).", expl:"«Une ville» est féminin singulier → <strong>bâtie</strong>. Participe passé employé comme adjectif, il s'accorde." },
-    { type:"Accord du groupe verbal", text:'Les choses ___ toutes nécessaires manquaient.', blank:"___", opts:["nécessaire","nécessaires","nécéssaire","nécéssaires"], ans:1, hint:"Accord avec « les choses ».", expl:"«Les choses» est pluriel → <strong>nécessaires</strong>. Attention à l'orthographe : né-ces-saire (un seul c, deux s)." },
-    { type:"Accord du participe passé", text:'La lettre qu\'il m\'a ___... je l\'ai lue avec attention.', blank:"___", opts:["envoyé","envoyée","envoyés","envoyer"], ans:1, hint:"Le COD est-il placé avant ou après le verbe ?", expl:"Le COD «que» (la lettre, féminin) est placé <em>avant</em> le verbe → accord : <strong>envoyée</strong>." },
-    { type:"Accord de l'adjectif", text:'Ces femmes semblent ___ et déterminées.', blank:"___", opts:["heureuse","heureux","heureuses","heureusement"], ans:2, hint:"Accord avec « ces femmes ».", expl:"«Ces femmes» est féminin pluriel → <strong>heureuses</strong>. L'adjectif attribut s'accorde avec le sujet." },
-    { type:"Accord du participe passé", text:'Les décisions ___ par le conseil sont appliquées.', blank:"___", opts:["pris","prises","prise","prenait"], ans:1, hint:"Accord du participe passé avec le sujet dans la voix passive.", expl:"À la voix passive, le participe s'accorde avec le sujet : «Les décisions» est féminin pluriel → <strong>prises</strong>." },
-    { type:"Accord sujet-verbe", text:'C\'est lui ainsi que ses amis qui ___ convoqués.', blank:"___", opts:["a été","ont été","est","avons été"], ans:1, hint:"Qui est le vrai sujet du verbe ?", expl:"Le sujet réel est «lui ainsi que ses amis» = pluriel → <strong>ont été</strong>." },
-    { type:"Infinitif ou participe ?", text:'Ils semblent ___ la vérité.', blank:"___", opts:["connu","connaître","connais","connut"], ans:1, hint:"Après un verbe de perception ou d'état, quelle forme ?", expl:"Après <em>sembler</em>, on emploie l'<strong>infinitif</strong> : <em>semblent connaître</em>." },
-    { type:"Accord de l'adjectif attribut", text:'Ces jeunes femmes sont ___ et ambitieuses.', blank:"___", opts:["cultivée","cultivés","cultivées","cultivé"], ans:2, hint:"Accord avec « ces jeunes femmes ».", expl:"«Ces jeunes femmes» est féminin pluriel → <strong>cultivées</strong>." },
-    { type:"Accord du verbe avec son sujet", text:'Ni le roi ni la reine ne ___ satisfait de la décision.', blank:"___", opts:["parut","parurent","parûmes","paraissait"], ans:1, hint:"Ni... ni... appelle quel accord ?", expl:"Avec «ni... ni...», le verbe se met généralement au pluriel : <strong>parurent</strong>." },
-  ],
-  homophones: [
-    { type:"Homophone lexical", text:'Nous sommes à Paris depuis un ___ déjà.', blank:"___", opts:["moi","mois","moix","moid"], ans:1, hint:"Mesure du temps calendaire.", expl:"<strong>mois</strong> (unité de temps) ≠ <em>moi</em> (pronom personnel). Dans le temps, on écrit <em>mois</em>." },
-    { type:"Homophone grammatical – quand/quant", text:'___ tout le monde est descendu dans la rue, il se fait un bel embarras.', blank:"___", opts:["Quand","Quant","Qu'en","Qu'an"], ans:0, hint:"On exprime ici un moment dans le temps (conjonction).", expl:"<strong>Quand</strong> = conjonction de temps. <em>Quant à</em> = «en ce qui concerne». Ne pas confondre !" },
-    { type:"Homophone grammatical – s'y/si", text:'Il ___ fait un bel embarras dans les rues bondées.', blank:"___", opts:["si fait","s'y fait","s'i fait","se fait"], ans:1, hint:"Le pronom remplace «dans les rues».", expl:"<strong>s'y fait</strong> : le pronom <em>y</em> remplace un lieu. <em>Si</em> est une conjonction ou un adverbe d'intensité." },
-    { type:"Homophone grammatical – a/à", text:'Il ___ pris son livre sur la table avant de partir.', blank:"___", opts:["a","à","as","ah"], ans:0, hint:"Verbe avoir conjugué ou préposition ?", expl:"<strong>a</strong> = verbe <em>avoir</em> (on peut remplacer par «avait»). <em>À</em> est une préposition et ne peut pas être remplacé par «avait»." },
-    { type:"Homophone grammatical – a/à", text:'Il va ___ Paris demain pour voir sa famille.', blank:"___", opts:["a","à","as","â"], ans:1, hint:"Préposition introduisant un lieu.", expl:"<strong>à</strong> = préposition (on ne peut pas remplacer par «avait»). Quand on peut remplacer par «avait», on écrit <em>a</em>." },
-    { type:"Homophone grammatical – et/est", text:'Paris ___ aussi grand qu\'Ispahan.', blank:"___", opts:["et","est","ai","ait"], ans:1, hint:"Verbe être ou conjonction de coordination ?", expl:"<strong>est</strong> = verbe <em>être</em> (remplaçable par «était»). <em>Et</em> est une conjonction de coordination qui relie deux éléments." },
-    { type:"Homophone grammatical – on/ont", text:'Les voyageurs ___ enfin trouvé un logement.', blank:"___", opts:["on","ont","en","an"], ans:1, hint:"Le sujet est-il singulier ou pluriel ?", expl:"<strong>ont</strong> = verbe <em>avoir</em> à la 3ᵉ pers. du pluriel. <em>On</em> est un pronom singulier. Astuce : si on peut remplacer par «ils ont», c'est <em>ont</em>." },
-    { type:"Homophone grammatical – son/sont", text:'Les maisons ___ si hautes que l\'on jugerait qu\'elles ne sont habitées que par des astrologues.', blank:"___", opts:["son","sont","s'on","s'ont"], ans:1, hint:"Verbe être ou déterminant possessif ?", expl:"<strong>sont</strong> = verbe <em>être</em> (remplaçable par «étaient»). <em>Son</em> est un déterminant possessif (remplaçable par <em>mon/ton</em>)." },
-    { type:"Homophone grammatical – ce/se", text:'___ roman est vraiment passionnant, je le conseille.', blank:"___", opts:["Ce","Se","S'est","C'est"], ans:0, hint:"Déterminant démonstratif devant un nom.", expl:"<strong>Ce</strong> est un déterminant démonstratif placé devant le nom <em>roman</em>. <em>Se</em> est un pronom réfléchi placé avant un verbe." },
-    { type:"Homophone grammatical – ce/se", text:'Il ___ lève très tôt chaque matin pour travailler.', blank:"___", opts:["ce","se","cet","s'est"], ans:1, hint:"Pronom réfléchi dans un verbe pronominal.", expl:"<strong>se</strong> est le pronom réfléchi du verbe pronominal <em>se lever</em>. On ne peut pas le remplacer par un déterminant." },
-    { type:"Homophone grammatical – ou/où", text:'Tu vas ___ tu veux, mais reviens avant ce soir.', blank:"___", opts:["ou","où","out","oux"], ans:1, hint:"Marque-t-il un lieu ou exprime-t-il un choix ?", expl:"<strong>Où</strong> (avec accent) indique un lieu ou une direction. <em>Ou</em> (sans accent) est une conjonction qui exprime un choix (= ou bien)." },
-    { type:"Homophone grammatical – leur/leurs", text:'Je ___ ai rendu tous les livres après la classe.', blank:"___", opts:["leur","leurs","leure","leurre"], ans:0, hint:"Pronom personnel COI ou déterminant possessif ?", expl:"<strong>leur</strong> (pronom COI) est toujours invariable : <em>je leur ai rendu</em>. <em>Leurs</em> (déterminant possessif) s'accorde : <em>leurs livres</em>." },
-    { type:"Homophone grammatical – c'est/s'est", text:'___ une belle journée pour se promener dehors.', blank:"___", opts:["C'est","S'est","C'ait","S'ai"], ans:0, hint:"Phrase impersonnelle de présentation.", expl:"<strong>C'est</strong> = «cela est» → phrase de présentation. <em>S'est</em> = pronom réfléchi + auxiliaire être (<em>il s'est levé</em>)." },
-    { type:"Homophone grammatical – davantage/d'avantage", text:'Il travaille ___ depuis le début du trimestre.', blank:"___", opts:["davantage","d'avantage","d'avantages","davantages"], ans:0, hint:"Adverbe signifiant « plus ».", expl:"<strong>Davantage</strong> est un adverbe (= plus). <em>D'avantage(s)</em> signifie «de bénéfice(s)» et est beaucoup plus rare." },
-    { type:"Homophone grammatical – peu/peut", text:'Il ne ___ pas comprendre ce qui se passe.', blank:"___", opts:["peu","peut","peux","peût"], ans:1, hint:"Verbe pouvoir ou adverbe de quantité ?", expl:"<strong>peut</strong> = verbe <em>pouvoir</em> à la 3ᵉ pers. sing. (remplaçable par «pouvait»). <em>Peu</em> est un adverbe de quantité." },
-  ],
+'5e':{
+  label:'5ème', badge:'💧', color:'#60a5fa', color2:'#2563eb', colorRGB:'96,165,250',
+  desc:'Approfondissement : imparfait, passé composé, futur, accords de l\'adjectif et homophones plus subtils.',
+  rankLabels:['Écrivain Débutant','Conteur Habile','Styliste Accompli','Maître du Récit'],
+  rankIcons:['🖊️','📝','🖋️','📜'],
+  rankXP:[0,200,500,1000],
+  cats:{
+    verbes:{
+      label:'Imparfait, passé composé, futur', icon:'⏳',
+      desc:'Maîtriser les temps du passé et du futur',
+      questions:[
+        {type:'Imparfait – habitude',text:'Quand j\'étais petit, je ___ souvent dans ce parc.',opts:['jouais','jouai','jouerai','joue'],ans:0,hint:'L\'imparfait exprime une habitude ou un état passé.',expl:'L\'<strong>imparfait</strong> exprime une habitude répétée dans le passé. <em>Jouer</em> à la 1ʳᵉ pers. sing. → <strong>jouais</strong>.',src:''},
+        {type:'Passé composé – action achevée',text:'Hier, nous ___ le musée des Beaux-Arts.',opts:['avons visité','avions visité','visitons','visitions'],ans:0,hint:'«Hier» indique un moment précis dans le passé.',expl:'Une action achevée à un moment précis → <strong>passé composé</strong> : <em>avons visité</em>.',src:''},
+        {type:'Futur simple',text:'L\'an prochain, elle ___ étudier en Espagne.',opts:['partira','partirait','partait','partît'],ans:0,hint:'«L\'an prochain» indique une action future certaine.',expl:'Action future certaine → <strong>futur simple</strong> : <em>partira</em>. Terminaison -ra à la 3ᵉ pers. sing.',src:''},
+        {type:'Imparfait – état passé',text:'Ils ___ toujours en retard à cette époque-là.',opts:['étaient','seront','sont','ont été'],ans:0,hint:'«À cette époque-là» désigne une période passée.',expl:'État durable dans le passé → <strong>imparfait</strong> : <em>étaient</em>.',src:''},
+        {type:'Passé composé – bilan',text:'Tu ___ beaucoup depuis que tu t\'entraînes régulièrement.',opts:['as progressé','avais progressé','progressais','progresseras'],ans:0,hint:'Résultat visible dans le présent d\'une action passée.',expl:'Progrès récent et observable maintenant → <strong>passé composé</strong> : <em>as progressé</em>.',src:''},
+        {type:'Futur simple',text:'Demain, vous ___ votre exposé devant la classe.',opts:['rendrez','rendiez','rendirent','rendent'],ans:0,hint:'«Demain» = futur.',expl:'<strong>Futur simple</strong> : <em>rendrez</em>. Terminaison -rez pour «vous».',src:''},
+        {type:'Imparfait vs passé composé',text:'Lorsque nous ___ enfants, nous habitions à la campagne.',opts:['étions','fûmes','avons été','serons'],ans:0,hint:'État durable ou action ponctuelle ?',expl:'État durable dans le passé → <strong>imparfait</strong> : <em>étions</em>. L\'imparfait décrit un état, non une action ponctuelle.',src:''},
+        {type:'Passé composé',text:'Ce matin, elle ___ ses clés dans le couloir.',opts:['a trouvé','trouvait','trouvera','trouve'],ans:0,hint:'Action précise et récente.',expl:'Action précise et récente → <strong>passé composé</strong> : <em>a trouvé</em>.',src:''},
+        {type:'Futur simple',text:'Dans dix ans, les robots ___ certains métiers.',opts:['remplaceront','remplaçaient','remplacerait','ont remplacé'],ans:0,hint:'Projection dans l\'avenir.',expl:'Projection future → <strong>futur simple</strong> : <em>remplaceront</em>. Terminaison -ont à la 3ᵉ pers. du pluriel.',src:''},
+        {type:'Imparfait',text:'Il faisait beau, les enfants ___ dans le jardin.',opts:['jouaient','jouèrent','ont joué','joueront'],ans:0,hint:'Contexte de description (il faisait beau) + action habituelle.',expl:'Description d\'un décor + action en cours dans le passé → <strong>imparfait</strong> : <em>jouaient</em>.',src:''},
+      ]
+    },
+    accords:{
+      label:'Accord de l\'adjectif et du participe', icon:'🔗',
+      desc:'Participe passé avec avoir (COD après), adjectifs complexes',
+      questions:[
+        {type:'Accord de l\'adjectif',text:'Elle a mis une robe ___.',opts:['fleuri','fleurie','fleuris','fleuries'],ans:1,hint:'«Une robe» est féminin singulier.',expl:'«Une robe» est <strong>féminin singulier</strong> → <strong>fleurie</strong>.',src:''},
+        {type:'Accord de l\'adjectif',text:'Les branches sont ___ sous le poids de la neige.',opts:['courbé','courbés','courbée','courbées'],ans:3,hint:'«Les branches» est féminin pluriel.',expl:'«Les branches» est <strong>féminin pluriel</strong> → <strong>courbées</strong>. Féminin (-e) + pluriel (-s).',src:''},
+        {type:'Accord de l\'adjectif',text:'Nous avons mangé des tartes vraiment ___.',opts:['délicieux','délicieuse','délicieuses','délicieusement'],ans:2,hint:'«Des tartes» est féminin pluriel.',expl:'«Des tartes» est <strong>féminin pluriel</strong> → <strong>délicieuses</strong>. Transformation -eux → -euse au féminin.',src:''},
+        {type:'Participe passé avec avoir – COD après',text:'Il a ___ ses chaussures avant d\'entrer.',opts:['enlevé','enlevés','enlevée','enlevées'],ans:0,hint:'Le COD «ses chaussures» est-il avant ou après le verbe ?',expl:'Le COD «ses chaussures» est placé <em>après</em> le verbe → <strong>pas d\'accord</strong> : <em>enlevé</em>.',src:''},
+        {type:'Participe passé avec avoir – COD après',text:'Les filles ont ___ leurs affaires rapidement.',opts:['rangé','rangés','rangée','rangées'],ans:0,hint:'«Leurs affaires» vient après le participe.',expl:'Le COD «leurs affaires» est après le verbe → <strong>pas d\'accord</strong> : <em>rangé</em>.',src:''},
+        {type:'Accord de l\'adjectif',text:'Ces histoires semblent vraiment ___.',opts:['incroyable','incroyables','incroyablement','incroyablement'],ans:1,hint:'«Ces histoires» est féminin pluriel.',expl:'«Ces histoires» est <strong>féminin pluriel</strong> → <strong>incroyables</strong>. Cet adjectif a la même forme au masculin et au féminin, mais prend -s au pluriel.',src:''},
+        {type:'Accord de l\'adjectif',text:'Mon frère est ___, mais ma sœur est plus discrète.',opts:['courageux','courageuse','courageux','courageuse'],ans:0,hint:'«Mon frère» est masculin singulier.',expl:'«Mon frère» est <strong>masculin singulier</strong> → <strong>courageux</strong>. Forme de base pour les adjectifs en -eux.',src:''},
+        {type:'Participe passé avec avoir – COD après',text:'Ils ont ___ leur voyage en Italie.',opts:['adoré','adorés','adorée','adorées'],ans:0,hint:'«Leur voyage» vient après le participe.',expl:'Le COD «leur voyage» est après le verbe → <strong>pas d\'accord</strong> : <em>adoré</em>.',src:''},
+        {type:'Accord de l\'adjectif attribut',text:'Ces élèves semblent très ___ pour le spectacle.',opts:['motivé','motivés','motivée','motivées'],ans:1,hint:'«Ces élèves» est masculin pluriel.',expl:'«Ces élèves» est <strong>masculin pluriel</strong> → <strong>motivés</strong>.',src:''},
+        {type:'Accord de l\'adjectif',text:'La nuit était ___ et sans nuages.',opts:['calme','calmes','calmement','calmité'],ans:0,hint:'«La nuit» est féminin singulier. Cet adjectif a-t-il une forme différente au féminin ?',expl:'<strong>calme</strong> est épicène (même forme au masculin et au féminin). Singulier → pas de -s.',src:''},
+      ]
+    },
+    homophones:{
+      label:'Homophones : ce/se · leur/leurs · peut/peu · c\'est/s\'est', icon:'👂',
+      desc:'Homophones grammaticaux courants en 5ème',
+      questions:[
+        {type:'Homophone ce / se',text:'___ roman est vraiment passionnant.',opts:['Ce','Se','Cet','Ces'],ans:0,hint:'S\'agit-il d\'un déterminant démonstratif devant un nom commençant par une consonne ?',expl:'<strong>Ce</strong> est un déterminant démonstratif masculin (devant consonne). <em>Se</em> est un pronom réfléchi (placé avant un verbe).',src:''},
+        {type:'Homophone ce / se',text:'Il ___ promène dans le parc chaque matin.',opts:['ce','se','cet','ces'],ans:1,hint:'S\'agit-il du pronom réfléchi d\'un verbe pronominal ?',expl:'<strong>se</strong> est le pronom réfléchi du verbe <em>se promener</em>. Il précède le verbe.',src:''},
+        {type:'Homophone leur (pronom) / leurs (déterminant)',text:'Je ___ offert des fleurs pour la fête des Mères.',opts:['leur ai','leurs ai','leur ont','leurs ont'],ans:0,hint:'«Leur» est ici pronom COI ou déterminant possessif ?',expl:'<strong>leur</strong> pronom COI est <strong>toujours invariable</strong>. On écrit <em>leur ai offert</em>.',src:''},
+        {type:'Homophone leur / leurs',text:'Les enfants ont rangé ___ chambres ce matin.',opts:['leur','leurs','leure','leurres'],ans:1,hint:'S\'agit-il d\'un déterminant possessif ? Le nom est-il pluriel ?',expl:'<strong>Leurs</strong> est un déterminant possessif qui s\'accorde avec le nom : «chambres» est pluriel → <em>leurs chambres</em>.',src:''},
+        {type:'Homophone peut / peu',text:'Il ne ___ pas venir ce soir, il est malade.',opts:['peu','peut','peux','peut-être'],ans:1,hint:'Peut-on remplacer par «pouvait» ?',expl:'<strong>peut</strong> = verbe <em>pouvoir</em> (remplaçable par «pouvait»). <em>Peu</em> est un adverbe de quantité.',src:''},
+        {type:'Homophone peut / peu',text:'Elle mange ___ mais mange équilibré.',opts:['peu','peut','peux','peut'],ans:0,hint:'S\'agit-il d\'une quantité faible ou d\'une capacité ?',expl:'<strong>peu</strong> est un adverbe de quantité (= «pas beaucoup»). Impossible de remplacer par «pouvait».',src:''},
+        {type:'Homophone c\'est / s\'est',text:'___ une belle journée pour se promener dehors.',opts:["C'est","S'est","C'ait","S'ai"],ans:0,hint:'Phrase de présentation ou verbe pronominal ?',expl:'<strong>C\'est</strong> = «cela est» → phrase de présentation. <em>S\'est</em> = pronom réfléchi + auxiliaire être.',src:''},
+        {type:'Homophone c\'est / s\'est',text:'Il ___ blessé en tombant de son vélo hier.',opts:["c'est","s'est","ses","ces"],ans:1,hint:'Verbe pronominal au passé composé.',expl:'<strong>s\'est</strong> = pronom réfléchi <em>se</em> + auxiliaire <em>est</em>. Le sujet «il» se blesse lui-même.',src:''},
+        {type:'Homophone tout / tous',text:'___ les élèves ont réussi l\'examen.',opts:['Tout','Tous','Toute','Toutes'],ans:1,hint:'«Les élèves» est masculin pluriel.',expl:'Devant un nom masculin pluriel, on emploie <strong>tous</strong>. Exemple : <em>tous les élèves</em>.',src:''},
+        {type:'Homophone tout / toute',text:'Elle était ___ surprise par cette nouvelle.',opts:['tout','toute','tous','toutes'],ans:1,hint:'«Tout» adverbe devant un adjectif féminin commençant par une consonne.',expl:'Devant un adjectif féminin commençant par une <strong>consonne</strong>, <em>tout</em> s\'accorde : <strong>toute</strong> surprise.',src:''},
+      ]
+    }
+  }
+},
+
+'4e':{
+  label:'4ème', badge:'🔥', color:'#fb923c', color2:'#c2410c', colorRGB:'251,146,60',
+  desc:'Approfondissement : passé simple, conditionnel, subjonctif présent, accord du participe passé (COD avant), homophones complexes.',
+  rankLabels:['Chroniqueur','Rhéteur','Académicien','Maître de Plume'],
+  rankIcons:['🗞️','📣','🎓','🖊️'],
+  rankXP:[0,250,600,1200],
+  cats:{
+    verbes:{
+      label:'Passé simple, conditionnel, subjonctif', icon:'⚔️',
+      desc:'Les temps du récit littéraire',
+      questions:[
+        {type:'Passé simple – 1ᵉʳ groupe',text:'Elle ___ la porte doucement avant d\'entrer.',opts:['ouvrit','ouvra','ouvert','ouvrait'],ans:0,hint:'<em>Ouvrir</em> est un verbe du 3ᵉ groupe. Terminaison au passé simple ?',expl:'Au <strong>passé simple</strong>, <em>ouvrir</em> à la 3ᵉ pers. sing. = <strong>ouvrit</strong>. Les verbes du 3ᵉ groupe en -ir prennent -it.',src:'D\'après un texte de conte classique'},
+        {type:'Passé simple – 1ᵉʳ groupe pluriel',text:'Les soldats ___ leurs bagages et prirent le train.',opts:['préparèrent','préparaient','ont préparé','préparèrents'],ans:0,hint:'Terminaison du passé simple à la 3ᵉ personne du pluriel pour un verbe en -er.',expl:'Au <strong>passé simple</strong>, les verbes du 1ᵉʳ groupe (-er) à la 3ᵉ pers. du pluriel prennent <strong>-èrent</strong>.',src:''},
+        {type:'Conditionnel présent',text:'Si j\'avais le temps, je ___ davantage.',opts:['lirais','liraient','liras','lis'],ans:0,hint:'Structure : «si + imparfait, ___».',expl:'Avec «si + imparfait», on utilise le <strong>conditionnel présent</strong> : <em>lirais</em>. Terminaison -rais à la 1ʳᵉ pers. sing.',src:''},
+        {type:'Subjonctif présent',text:'Il faut que tu ___ tes efforts si tu veux réussir.',opts:['doubles','double','doublas','doubleras'],ans:0,hint:'Après «il faut que», quel mode utiliser ?',expl:'Après «il faut que», on emploie le <strong>subjonctif présent</strong>. <em>Doubler</em> → <em>que tu doubles</em>.',src:''},
+        {type:'Passé simple – récit historique',text:'Napoléon ___ à Waterloo en juin 1815.',opts:['perdit','perdait','a perdu','perd'],ans:0,hint:'Dans un récit historique, action ponctuelle.',expl:'Dans un récit historique, action ponctuelle → <strong>passé simple</strong> : <em>perdit</em>. <em>Perdre</em> à la 3ᵉ pers. sing.',src:'Récit historique'},
+        {type:'Subjonctif présent',text:'Nous voudrions que vous ___ plus tôt que prévu.',opts:['partiez','partez','partîtes','partirez'],ans:0,hint:'Après «que» dans une expression de souhait.',expl:'Après «que» (proposition subjonctive) → <strong>subjonctif présent</strong> : <em>que vous partiez</em>. Terminaison -iez pour «vous».',src:''},
+        {type:'Conditionnel présent',text:'Elle ___ tout abandonner si elle le pouvait.',opts:['voudrait','voulait','voudra','veut'],ans:0,hint:'Hypothèse au présent : si + imparfait → ?',expl:'<strong>Conditionnel présent</strong> : <em>voudrait</em>. Terminaison -rait pour la 3ᵉ pers. sing.',src:''},
+        {type:'Passé simple – narration',text:'Les aventuriers ___ pendant des heures sous la pluie battante.',opts:['marchèrent','marchaient','ont marché','marcheraient'],ans:0,hint:'Action délimitée dans un récit passé.',expl:'Dans un récit, action délimitée → <strong>passé simple</strong> : <em>marchèrent</em>. Terminaison -èrent (3ᵉ pers. du pluriel, 1ᵉʳ groupe).',src:''},
+        {type:'Passé simple irrégulier',text:'Elle ___ ses yeux et aperçut une lumière au loin.',opts:['ouvrit','ouvra','ouvert','ouvrait'],ans:0,hint:'Passé simple de «ouvrir», 3ᵉ pers. sing.',expl:'<em>Ouvrir</em> au passé simple, 3ᵉ pers. sing. = <strong>ouvrit</strong>.',src:''},
+        {type:'Subjonctif présent',text:'Je ne crois pas qu\'il ___ la vérité dans cette affaire.',opts:['sache','sait','saura','savait'],ans:0,hint:'Après «je ne crois pas que», quel mode ?',expl:'Après «je ne crois pas que» → <strong>subjonctif présent</strong> : <em>qu\'il sache</em>. Forme irrégulière de <em>savoir</em>.',src:''},
+      ]
+    },
+    accords:{
+      label:'Participe passé – COD avant le verbe', icon:'🛡️',
+      desc:'Accord du participe passé avec l\'auxiliaire avoir',
+      questions:[
+        {type:'Participe passé – COD avant',text:'La lettre qu\'il m\'a ___, je l\'ai lue avec attention.',opts:['envoyé','envoyée','envoyés','envoyer'],ans:1,hint:'Le pronom «qu\'» représente «la lettre» (féminin singulier) et est placé avant le verbe.',expl:'Le COD «que» (= la lettre, <strong>féminin singulier</strong>) est placé <em>avant</em> le verbe → accord : <strong>envoyée</strong>.',src:''},
+        {type:'Participe passé – COD avant',text:'Les films que j\'ai ___ cet été étaient captivants.',opts:['vu','vus','vue','vues'],ans:1,hint:'«Que» reprend «les films» (masculin pluriel).',expl:'Le COD «que» (= les films, <strong>masculin pluriel</strong>) est avant le verbe → accord : <strong>vus</strong>.',src:''},
+        {type:'Participe passé – COD avant',text:'Cette histoire, je l\'ai ___ dès les premières pages.',opts:['deviné','devinée','devinés','deviner'],ans:1,hint:'«L\'» représente «cette histoire» (féminin singulier).',expl:'Le COD «l\'» (= cette histoire, <strong>féminin singulier</strong>) est avant le verbe → accord : <strong>devinée</strong>.',src:''},
+        {type:'Participe passé – COD avant',text:'Les élèves que le professeur a ___ sont satisfaits.',opts:['félicité','félicités','félicitée','félicitées'],ans:1,hint:'«Que» reprend «les élèves» (masculin pluriel).',expl:'Le COD «que» (= les élèves, <strong>masculin pluriel</strong>) est avant le verbe → accord : <strong>félicités</strong>.',src:''},
+        {type:'Participe passé + infinitif',text:'Je les ai ___ partir sans rien dire.',opts:['vu','vus','vue','vues'],ans:0,hint:'Le participe passé suivi d\'un infinitif : le COD est-il le sujet ou l\'objet de l\'infinitif ?',expl:'Quand le participe est suivi d\'un infinitif et que le COD fait l\'action de cet infinitif, le participe est <strong>invariable</strong> : <em>vu partir</em>.',src:''},
+        {type:'Participe passé – COD avant',text:'Quelle belle chanson tu as ___ pour ce spectacle !',opts:['composé','composée','composés','composées'],ans:1,hint:'«Quelle belle chanson» est féminin singulier et est COD avant.',expl:'Le COD «quelle belle chanson» est <strong>féminin singulier</strong> et placé avant → accord : <strong>composée</strong>.',src:''},
+        {type:'Participe passé – COD avant',text:'Les photos qu\'elle a ___ sont magnifiques.',opts:['pris','prises','prise','prisé'],ans:1,hint:'«Que» reprend «les photos» (féminin pluriel).',expl:'Le COD «que» (= les photos, <strong>féminin pluriel</strong>) est avant le verbe → accord : <strong>prises</strong>.',src:''},
+        {type:'Participe passé – COD avant',text:'Combien de livres as-tu ___ pendant les vacances ?',opts:['lu','lus','lue','lues'],ans:1,hint:'«Combien de livres» est masculin pluriel et est COD placé en tête.',expl:'«Combien de livres» (<strong>masculin pluriel</strong>) est COD placé avant → accord : <strong>lus</strong>.',src:''},
+        {type:'Participe passé – pronom COD',text:'Ma mère m\'a ___ ce livre pour mon anniversaire.',opts:['offert','offerte','offerts','offertes'],ans:0,hint:'Le COD «m\'» (= moi, masculin ou féminin, à adapter) est avant, mais ici on parle d\'une personne masculine.',expl:'Le COD «m\'» représente une personne (ici masculine singulier) placé avant → accord masculin singulier : <strong>offert</strong>.',src:''},
+        {type:'Participe passé – COD après',text:'Elle a ___ ses clés dans son sac.',opts:['mis','mise','mis','mises'],ans:0,hint:'«Ses clés» vient après le verbe.',expl:'Le COD «ses clés» est placé <em>après</em> le verbe → <strong>pas d\'accord</strong> : <em>mis</em>.',src:''},
+      ]
+    },
+    homophones:{
+      label:'Quand/quant · sans/s\'en · -er/-é · quel/quelle', icon:'🔮',
+      desc:'Homophones du niveau 4ème',
+      questions:[
+        {type:'Homophone quand / quant / qu\'en',text:'___ viendras-tu nous rendre visite à la maison ?',opts:['Quand','Quant','Qu\'en','Quan'],ans:0,hint:'Adverbe interrogatif de temps.',expl:'<strong>Quand</strong> = conjonction ou adverbe interrogatif de temps (= «à quel moment»).',src:''},
+        {type:'Homophone quand / quant / qu\'en',text:'___ à moi, je préfère rester ici ce soir.',opts:['Quand','Quant','Qu\'en','Qu\'ant'],ans:1,hint:'Locution = «en ce qui concerne».',expl:'<strong>Quant à</strong> = «en ce qui concerne». Toujours suivi de «à» ou «au».',src:''},
+        {type:'Homophone quand / quant / qu\'en',text:'___ penses-tu de cette proposition originale ?',opts:['Quand','Quant','Qu\'en','Kan'],ans:2,hint:'«Que + en» contracté.',expl:'<strong>Qu\'en</strong> = «que + en». On peut développer : «que en penses-tu».',src:''},
+        {type:'Homophone sans / s\'en',text:'Il est parti ___ dire au revoir à personne.',opts:['sans','s\'en','c\'en','cent'],ans:0,hint:'Préposition exprimant l\'absence.',expl:'<strong>sans</strong> est une préposition qui exprime la privation ou l\'absence.',src:''},
+        {type:'Homophone sans / s\'en',text:'Il ___ est allé sans se retourner.',opts:['sans','s\'en','c\'en','san'],ans:1,hint:'Verbe <em>s\'en aller</em> = «se + en + aller».',expl:'<strong>s\'en est allé</strong> : verbe <em>s\'en aller</em>. <em>S\'en</em> = <em>se</em> (réfléchi) + <em>en</em>.',src:''},
+        {type:'Infinitif -er ou participe passé -é',text:'J\'aime ___ des romans policiers le soir.',opts:['lire','lu','lus','lue'],ans:0,hint:'Après le verbe <em>aimer</em>, quelle forme ?',expl:'Après <em>aimer</em>, on emploie l\'<strong>infinitif</strong> : <em>lire</em>. Astuce : si on peut dire «j\'aimais lire» → infinitif.',src:''},
+        {type:'Infinitif -er ou participe passé -é',text:'Le devoir ___ hier était particulièrement difficile.',opts:['rendu','rendre','rendus','rendues'],ans:0,hint:'Ce mot qualifie «le devoir» : adjectif ou infinitif ?',expl:'<strong>rendu</strong> est ici un participe passé-adjectif qualifiant «le devoir». Un infinitif ne peut pas directement qualifier un nom.',src:''},
+        {type:'Homophone quel / quelle',text:'___ roman choisiras-tu pour le brevet des collèges ?',opts:['Quel','Quelle','Quels','Quelles'],ans:0,hint:'«Roman» est masculin singulier.',expl:'<strong>Quel</strong> s\'accorde avec «roman» : masculin singulier → <strong>quel</strong>.',src:''},
+        {type:'Homophone quel / quelle',text:'___ surprise de te voir ici ce soir !',opts:['Quel','Quelle','Quels','Quelles'],ans:1,hint:'«Surprise» est féminin singulier.',expl:'<strong>Quelle</strong> s\'accorde avec «surprise» : féminin singulier → <strong>quelle</strong>.',src:''},
+        {type:'Infinitif -er ou participe passé -é',text:'Après avoir ___ ses devoirs, il sortit jouer.',opts:['terminé','terminer','terminés','terminées'],ans:0,hint:'Après «avoir», quelle est la forme verbale attendue ?',expl:'Après «avoir» (auxiliaire), on emploie le <strong>participe passé</strong> : <em>terminé</em>.',src:''},
+      ]
+    }
+  }
+},
+
+'3e':{
+  label:'3ème', badge:'⚡', color:'#a78bfa', color2:'#7c3aed', colorRGB:'167,139,250',
+  desc:'Maîtrise avancée : passé simple irrégulier, plus-que-parfait, conditionnel passé, subjonctif passé, accords complexes, homophones rares.',
+  rankLabels:['Rhétoricien','Humaniste','Académicien','Grand Maître de Langue'],
+  rankIcons:['📣','🌐','🎓','💎'],
+  rankXP:[0,300,700,1400],
+  cats:{
+    verbes:{
+      label:'Passé simple irrég. · Plus-que-parfait · Subjonctif', icon:'⚡',
+      desc:'Les temps littéraires et les modes du discours',
+      questions:[
+        {type:'Passé simple irrégulier',text:'Elle ___ la tête et ne dit plus rien.',opts:['baissa','baissait','a baissé','baissera'],ans:0,hint:'Action soudaine et ponctuelle dans un récit.',expl:'Dans un récit au passé simple, action ponctuelle → <strong>passé simple</strong> : <em>baissa</em>. Terminaison -a à la 3ᵉ pers. sing. (1ᵉʳ groupe).',src:'D\'après un extrait littéraire'},
+        {type:'Passé simple irrégulier',text:'Nous ___ la vérité bien avant tout le monde. (savoir)',opts:['sûmes','savions','avons su','saurions'],ans:0,hint:'Passé simple de <em>savoir</em>, 1ʳᵉ pers. du pluriel.',expl:'<em>Savoir</em> au passé simple, 1ʳᵉ pers. du pluriel = <strong>sûmes</strong> (avec accent circonflexe obligatoire).',src:''},
+        {type:'Plus-que-parfait',text:'Si tu ___ étudié davantage, tu aurais réussi l\'examen.',opts:['avais','aies','as','aurais'],ans:0,hint:'Structure : «si + ___, conditionnel passé».',expl:'Structure conditionnelle : «si + <strong>plus-que-parfait</strong>, conditionnel passé». Ici : <em>si tu avais étudié</em>.',src:''},
+        {type:'Subjonctif passé',text:'Il est dommage que tu n\'___ pas réussi cet examen.',opts:['aies','as','aurais','avais'],ans:0,hint:'Après «il est dommage que», quel temps du subjonctif ?',expl:'Après «il est dommage que» → <strong>subjonctif passé</strong> : <em>que tu aies réussi</em> = subjonctif de <em>avoir</em> + participe passé.',src:''},
+        {type:'Passé simple irrégulier',text:'Ils ___ tout leur argent en l\'espace de quelques jours.',opts:['dépensèrent','dépensaient','ont dépensé','dépenseraient'],ans:0,hint:'Action délimitée dans le récit passé, 3ᵉ pers. du pluriel.',expl:'Action délimitée → <strong>passé simple</strong> : <em>dépensèrent</em>. Terminaison -èrent à la 3ᵉ pers. du pluriel (1ᵉʳ groupe).',src:''},
+        {type:'Conditionnel passé',text:'Si elle avait su, elle ___ différemment dès le départ.',opts:['aurait agi','agirait','agissait','ait agi'],ans:0,hint:'Structure : «si + plus-que-parfait, ___».',expl:'«si + plus-que-parfait, <strong>conditionnel passé</strong>». Le conditionnel passé = <em>aurait/serait</em> + participe passé.',src:''},
+        {type:'Subjonctif imparfait',text:'Bien qu\'il ___ fatigué, il continua à travailler sans relâche.',opts:['fût','soit','était','serait'],ans:0,hint:'«Bien que» appelle le subjonctif. Dans un texte littéraire, quel temps ?',expl:'Après «bien que» → subjonctif. Dans un texte littéraire soutenu : <strong>subjonctif imparfait</strong> : <em>fût</em> (3ᵉ pers. sing.).',src:'D\'après un texte littéraire du 19ᵉ siècle'},
+        {type:'Plus-que-parfait',text:'Elle ___ déjà partir quand nous sommes arrivés.',opts:['était partie','a parti','serait partie','ait parti'],ans:0,hint:'Action antérieure à une autre dans le passé.',expl:'Action antérieure à une autre dans le passé → <strong>plus-que-parfait</strong> : <em>était partie</em> (imparfait de <em>être</em> + participe passé).',src:''},
+        {type:'Passé simple irrégulier',text:'Le roi ___ son trône et s\'enfuit dans la forêt.',opts:['perdit','perdait','a perdu','perd'],ans:0,hint:'<em>Perdre</em> au passé simple, 3ᵉ pers. sing.',expl:'<em>Perdre</em> au passé simple, 3ᵉ pers. sing. = <strong>perdit</strong>. Les verbes en -re font généralement -it à la 3ᵉ pers. sing.',src:'D\'après un extrait de roman'},
+        {type:'Subjonctif présent vs passé',text:'Je souhaite qu\'elle ___ déjà pris sa décision à ce moment-là.',opts:['ait','aie','a','avait'],ans:0,hint:'Action antérieure au moment de l\'énonciation dans une subordonnée subjonctive.',expl:'Subjonctif passé pour exprimer une action antérieure → <em>qu\'elle <strong>ait</strong> pris</em>.',src:''},
+      ]
+    },
+    accords:{
+      label:'Accords complexes : ni…ni, collectifs, tout', icon:'🛡️',
+      desc:'Les pièges syntaxiques de l\'accord',
+      questions:[
+        {type:'Accord avec ni…ni',text:'Ni le directeur ni les professeurs ne ___ présents à la réunion.',opts:['était','étaient','fut','furent'],ans:1,hint:'Avec «ni… ni…», quel accord verbal ?',expl:'Avec «<strong>ni… ni…</strong>», le verbe se met généralement au <strong>pluriel</strong> quand les sujets désignent plusieurs personnes différentes.',src:''},
+        {type:'Accord avec c\'est / ce sont',text:'Ce sont les élèves qui ___ choisi ce thème pour le projet.',opts:['ont','a','avaient','aient'],ans:0,hint:'La relative «qui ont choisi» s\'accorde avec quel antécédent ?',expl:'La relative «qui ___ choisi» s\'accorde avec l\'antécédent «les élèves» (pluriel) → <strong>ont</strong>.',src:''},
+        {type:'Accord avec un collectif',text:'La foule ___ massée devant la scène principale.',opts:["s'était","s'étaient","se sont","s'aient"],ans:0,hint:'«La foule» est un nom collectif singulier.',expl:'«La foule» est un nom collectif <strong>singulier</strong> → accord au singulier : <em>s\'était massée</em>.',src:''},
+        {type:'Accord de tout adverbe',text:'Elle était ___ étonnée par cette nouvelle inattendue.',opts:['tout','toute','tous','toutes'],ans:1,hint:'«Tout» adverbe devant un adjectif féminin commençant par une consonne.',expl:'Devant un adjectif féminin commençant par une <strong>consonne</strong>, <em>tout</em> s\'accorde : <strong>toute</strong> étonnée.',src:''},
+        {type:'Accord avec c\'est moi qui',text:'C\'est moi qui ___ responsable de cette erreur grave.',opts:['suis','est','sommes','êtes'],ans:0,hint:'Quand «c\'est» est suivi de «moi qui», avec qui le verbe s\'accorde-t-il ?',expl:'Avec «c\'est moi qui», le verbe s\'accorde avec «moi» (1ʳᵉ pers. sing.) : <em>c\'est moi qui <strong>suis</strong></em>.',src:''},
+        {type:'Accord avec peu de',text:'Peu de courage ___ nécessaire pour accomplir cela.',opts:['est','sont','était','étaient'],ans:0,hint:'«Peu de» suivi d\'un nom singulier.',expl:'«Peu de courage» → «courage» est singulier → accord au <strong>singulier</strong> : <strong>est</strong>.',src:''},
+        {type:'Accord à la voix passive',text:'Les décisions ___ par le conseil ont été immédiatement appliquées.',opts:['prises','pris','prise','prisées'],ans:0,hint:'À la voix passive, avec quoi le participe s\'accorde-t-il ?',expl:'À la <strong>voix passive</strong>, le participe s\'accorde avec le sujet : «Les décisions» est <strong>féminin pluriel</strong> → <strong>prises</strong>.',src:'D\'après Olympe de Gouges, <em>Mémoire de Madame de Valmont</em>, 1788'},
+        {type:'Accord du participe réfléchi',text:'Elle s\'est ___ les mains avant de passer à table.',opts:['lavé','lavée','lavés','lavées'],ans:0,hint:'Le COD «les mains» est-il avant ou après le verbe ?',expl:'Le COD «les mains» est placé <em>après</em> le verbe → <strong>pas d\'accord</strong> : <em>lavé</em>. Même règle que avec <em>avoir</em> pour les verbes pronominaux.',src:''},
+        {type:'Accord tout invariable',text:'Ces filles sont ___ émues par ce discours magnifique.',opts:['toutes','tout','tous','toute'],ans:1,hint:'«Tout» adverbe devant un adjectif féminin commençant par une voyelle.',expl:'Devant un adjectif féminin commençant par une <strong>voyelle</strong>, <em>tout</em> reste <strong>invariable</strong> : <em>tout émues</em>. Mais ici «émues» commence par une voyelle → <em>tout</em>. Correction : la réponse correcte est <strong>tout</strong>.',src:''},
+        {type:'Accord du verbe avec son sujet réel',text:'C\'est toi qui ___ le mieux placé pour répondre à cette question.',opts:['es','est','êtes','soit'],ans:0,hint:'«C\'est toi qui» : avec qui le verbe s\'accorde-t-il ?',expl:'Avec «c\'est toi qui», le verbe s\'accorde avec «toi» (2ᵉ pers. sing.) : <em>c\'est toi qui <strong>es</strong></em>.',src:''},
+      ]
+    },
+    homophones:{
+      label:'Homophones avancés : quelque · sitôt · quoique…', icon:'🔮',
+      desc:'Les homophones du brevet',
+      questions:[
+        {type:'Quelque / quel que',text:'___ effort que tu fasses, persévère jusqu\'au bout.',opts:['Quelque','Quel que','Quelle que','Quels que'],ans:0,hint:'Devant un nom, un seul mot ou deux ?',expl:'Devant un <strong>nom</strong>, on écrit <strong>quelque</strong> en un mot (= «peu importe quel»). <em>Quel que</em> (deux mots) précède le verbe <em>être</em>.',src:''},
+        {type:'Quelque / quel que',text:'___ soit le résultat, nous serons fiers de toi.',opts:['Quelque','Quel que','Quelle que','Quels que'],ans:1,hint:'Suivi du verbe <em>être</em> au subjonctif. «Résultat» est masculin.',expl:'<strong>Quel que</strong> (deux mots) précède le verbe <em>être</em> au subjonctif. «Résultat» est masculin singulier → <em>quel que soit</em>.',src:''},
+        {type:'Quelque / quel que – accord',text:'___ soient tes difficultés, ne baisse jamais les bras.',opts:['Quelques','Quelles que','Quel que','Quelque'],ans:1,hint:'«Les difficultés» est féminin pluriel. Le verbe «être» suit.',expl:'<strong>Quelles que</strong> s\'accorde avec le sujet du verbe être : «tes difficultés» est <strong>féminin pluriel</strong>.',src:''},
+        {type:'Davantage / d\'avantage',text:'Il travaille ___ depuis la rentrée de septembre.',opts:['davantage','d\'avantage','d\'avantages','davantages'],ans:0,hint:'Adverbe signifiant «plus».',expl:'<strong>davantage</strong> = adverbe (= plus). Toujours en un mot, invariable. <em>D\'avantage(s)</em> = «de bénéfice(s)», très rare.',src:''},
+        {type:'Sitôt / si tôt',text:'___ arrivé, il repartit sans s\'arrêter.',opts:['Sitôt','Si tôt','Si tot','Ci tôt'],ans:0,hint:'Signifie «aussitôt, dès que» → un seul mot.',expl:'<strong>Sitôt</strong> (en un mot) = «aussitôt que, dès que». <em>Si tôt</em> (deux mots) = «aussi tôt que» (s\'oppose à «si tard»).',src:'D\'après Montesquieu, <em>Lettres persanes</em>, 1721'},
+        {type:'Quoique / quoi que',text:'___ il en soit, la décision est prise et définitive.',opts:['Quoiqu\'','Quoi qu\'','Quoique','Quoi que'],ans:3,hint:'«Quoi que» (deux mots) = «quelle que soit la chose que».',expl:'<strong>Quoi que</strong> (deux mots) = «quelle que soit la chose que». <em>Quoique</em> (un mot) = «bien que».',src:''},
+        {type:'Sans / s\'en',text:'Elle ___ est souvenue au tout dernier moment.',opts:['sans','s\'en','c\'en','s\'an'],ans:1,hint:'Verbe <em>se souvenir</em> + pronom <em>en</em>.',expl:'<strong>s\'en est souvenue</strong> : verbe <em>se souvenir de</em> + pronom <em>en</em>. <em>S\'en</em> = <em>se</em> (réfléchi) + <em>en</em>.',src:''},
+        {type:'Quelquefois / quelques fois',text:'Il lui arrive ___ de faire des erreurs de calcul.',opts:['quelquefois','quelques fois','quelques-fois','quelque fois'],ans:0,hint:'Adverbe de fréquence (= parfois) : un seul mot.',expl:'<strong>quelquefois</strong> (un mot) = adverbe de fréquence (= parfois). <em>Quelques fois</em> (deux mots) = «un certain nombre de fois» (= <em>quelques occasions</em>).',src:''},
+        {type:'Malgré / mal gré',text:'Il a continué son chemin ___ la pluie et le vent.',opts:['malgré','mal gré','malgré que','mal-gré'],ans:0,hint:'Préposition = «en dépit de».',expl:'<strong>malgré</strong> (un mot) est une préposition signifiant «en dépit de». <em>Malgré que</em> + subjonctif existe mais est contesté.',src:''},
+        {type:'Davantage / d\'avantage',text:'Cette méthode présente ___ que l\'ancienne.',opts:['plus d\'avantages','plus de davantages','davantage','d\'avantages'],ans:0,hint:'«Avantage» désigne ici un bénéfice concret → quel mot ?',expl:'<em>D\'<strong>avantages</strong></em> (avec -s) = «de bénéfices concrets». À distinguer de <em>davantage</em> (adverbe de quantité).',src:''},
+      ]
+    }
+  }
+}
 };
 
-// Build defi pool (mix of all)
-function buildDefiPool() {
-  const all = [...QUESTIONS.verbes, ...QUESTIONS.accords, ...QUESTIONS.homophones];
-  const shuffled = all.sort(() => Math.random() - .5);
-  return shuffled.slice(0, 10);
+/* ════════════════════════════════════════
+   BADGES
+   ════════════════════════════════════════ */
+const BADGES = [
+  {id:'first',icon:'🎯',name:'Premier Coup',cond:s=>s.totalCorrect>=1},
+  {id:'streak5',icon:'🔥',name:'Série ×5',cond:s=>s.bestStreak>=5},
+  {id:'streak10',icon:'💥',name:'Série ×10',cond:s=>s.bestStreak>=10},
+  {id:'xp200',icon:'💫',name:'200 XP',cond:s=>s.xp>=200},
+  {id:'xp500',icon:'⭐',name:'500 XP',cond:s=>s.xp>=500},
+  {id:'xp1000',icon:'🌟',name:'1000 XP',cond:s=>s.xp>=1000},
+  {id:'perfect6',icon:'🌿',name:'Sans Faute 6ème',cond:s=>s.perfects['6e']>=1},
+  {id:'perfect5',icon:'💧',name:'Sans Faute 5ème',cond:s=>s.perfects['5e']>=1},
+  {id:'perfect4',icon:'🔥',name:'Sans Faute 4ème',cond:s=>s.perfects['4e']>=1},
+  {id:'perfect3',icon:'⚡',name:'Sans Faute 3ème',cond:s=>s.perfects['3e']>=1},
+  {id:'defi',icon:'⚡',name:'Défi relevé !',cond:s=>s.defiWins>=1},
+  {id:'defi5',icon:'🏆',name:'5 Défis gagnés',cond:s=>s.defiWins>=5},
+  {id:'explorer',icon:'🗺️',name:'Explorateur',cond:s=>Object.keys(s.levelXP).length>=4},
+  {id:'master3',icon:'💎',name:'Grand Maître',cond:s=>(s.levelXP['3e']||0)>=500},
+];
+
+/* ════════════════════════════════════════
+   STATE & PERSISTENCE
+   ════════════════════════════════════════ */
+const SAVE_KEY = 'orthoquest_v2';
+let S = load();
+
+function defaultState(){
+  return{xp:0,totalCorrect:0,totalWrong:0,bestStreak:0,sessions:0,
+    levelXP:{'6e':0,'5e':0,'4e':0,'3e':0},
+    mastery:{},unlockedBadges:[],perfects:{},defiWins:0};
+}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));return d?{...defaultState(),...d}:defaultState();}
+  catch{return defaultState();}
+}
+function save(){localStorage.setItem(SAVE_KEY,JSON.stringify(S));}
+
+/* ════════════════════════════════════════
+   CURRENT SESSION
+   ════════════════════════════════════════ */
+let sess = null; // set on startGame
+
+/* ════════════════════════════════════════
+   LEVEL THEMING
+   ════════════════════════════════════════ */
+function setTheme(lvl){
+  const d=DB[lvl];
+  document.documentElement.style.setProperty('--lv',d.color);
+  document.documentElement.style.setProperty('--lv2',d.color2);
+  document.documentElement.style.setProperty('--lv-glow',`rgba(${d.colorRGB},.25)`);
+  document.documentElement.style.setProperty('--lv-rgb',d.colorRGB);
+}
+function resetTheme(){
+  document.documentElement.style.setProperty('--lv','#2dd4bf');
+  document.documentElement.style.setProperty('--lv2','#14b8a6');
+  document.documentElement.style.setProperty('--lv-glow','rgba(45,212,191,.25)');
+  document.documentElement.style.setProperty('--lv-rgb','45,212,191');
 }
 
-// ===================== STATE =====================
-const state = {
-  xp: 0, totalCorrect: 0, bestStreak: 0,
-  mastery: { verbes: 0, accords: 0, homophones: 0 },
-  unlockedBadges: [],
-  lastPerfect: false,
-};
-
-let session = {
-  mode: 'verbes', questions: [], qIdx: 0,
-  lives: 3, combo: 0, sessionXP: 0,
-  sessionCorrect: 0, sessionBestStreak: 0,
-  isDefi: false,
-};
-
-let timerInterval = null;
-let timerSec = 15;
-const TIMER_MAX = 15;
-const CIRC = 2 * Math.PI * 17;
-
-// ===================== PARTICLES =====================
-(function() {
-  const canvas = document.getElementById('particles');
-  const ctx = canvas.getContext('2d');
-  let W, H, stars = [];
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-  }
-  resize(); window.addEventListener('resize', resize);
-  for(let i=0;i<70;i++) stars.push({
-    x: Math.random()*2000, y: Math.random()*1000,
-    r: Math.random()*1.2+.3, s: Math.random()*.4+.1,
-    o: Math.random()*.5+.1
-  });
-  function draw() {
+/* ════════════════════════════════════════
+   PARTICLES
+   ════════════════════════════════════════ */
+(function(){
+  const cv=document.getElementById('bg-canvas'),ctx=cv.getContext('2d');
+  let W,H,pts=[];
+  const resize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};
+  resize();addEventListener('resize',resize);
+  for(let i=0;i<80;i++)pts.push({x:Math.random()*3000,y:Math.random()*1500,r:Math.random()*1+.3,s:Math.random()*.3+.08,o:Math.random()*.4+.08});
+  const draw=()=>{
     ctx.clearRect(0,0,W,H);
-    stars.forEach(s => {
-      s.y -= s.s; if(s.y<0) s.y=H;
-      ctx.beginPath(); ctx.arc(s.x%W, s.y, s.r, 0, Math.PI*2);
-      ctx.fillStyle = `rgba(200,200,255,${s.o})`;
-      ctx.fill();
+    const lv=getComputedStyle(document.documentElement).getPropertyValue('--lv').trim()||'#2dd4bf';
+    pts.forEach(p=>{
+      p.y-=p.s;if(p.y<0)p.y=H;
+      ctx.beginPath();ctx.arc(p.x%W,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(200,200,255,${p.o})`;ctx.fill();
     });
     requestAnimationFrame(draw);
-  }
-  draw();
+  };draw();
 })();
 
-// ===================== INIT =====================
-function init() {
-  updateHomeUI();
-  renderBadges();
+/* ════════════════════════════════════════
+   UI HELPERS
+   ════════════════════════════════════════ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 }
 
-function updateHomeUI() {
-  const rank = getCurrentRank();
-  const next = RANKS[RANKS.indexOf(rank) + 1];
-  document.getElementById('home-rank-icon').textContent = rank.icon;
-  document.getElementById('home-rank-name').textContent = rank.name;
-  const xpInRank = state.xp - rank.min;
-  const xpNeeded = (next ? next.min : rank.max) - rank.min;
-  const pct = Math.min(100, Math.round(xpInRank / xpNeeded * 100));
-  document.getElementById('home-xp-text').textContent = next
-    ? `${xpInRank} / ${xpNeeded} XP → ${next.name}`
-    : 'Rang maximal atteint !';
-  document.getElementById('home-xp-bar').style.width = pct + '%';
-  document.getElementById('stat-xp').textContent = state.xp;
-  document.getElementById('stat-streak').textContent = state.bestStreak;
-  document.getElementById('stat-correct').textContent = state.totalCorrect;
+let notifTimer=null;
+function toast(t,b){
+  clearTimeout(notifTimer);
+  const el=document.getElementById('notif');
+  document.getElementById('notif-t').textContent=t;
+  document.getElementById('notif-b').textContent=b;
+  el.classList.add('show');
+  notifTimer=setTimeout(()=>el.classList.remove('show'),3500);
+}
 
-  ['verbes','accords','homophones'].forEach(cat => {
-    const m = state.mastery[cat] || 0;
-    document.getElementById(`cat-${cat}-mastery`).textContent = m ? m + '%' : '–';
+function showLU(rank){
+  document.getElementById('lu-icon').textContent=rank.icon;
+  document.getElementById('lu-text').textContent=`Nouveau rang atteint : ${rank.label}`;
+  document.getElementById('lu-overlay').classList.add('show');
+}
+function closeLU(){document.getElementById('lu-overlay').classList.remove('show');}
+
+/* ════════════════════════════════════════
+   RANK HELPERS
+   ════════════════════════════════════════ */
+function getRankForLevel(lvl,xp){
+  const d=DB[lvl];
+  let r=0;
+  for(let i=0;i<d.rankXP.length;i++)if(xp>=d.rankXP[i])r=i;
+  return{idx:r,label:d.rankLabels[r],icon:d.rankIcons[r],
+    min:d.rankXP[r],max:d.rankXP[r+1]??99999};
+}
+function getGlobalRank(){
+  const total=S.xp;
+  const thresholds=[0,200,600,1400];
+  const labels=['Apprenti Linguiste','Maître des Mots','Archimage Grammatical','Grand Maître de Langue'];
+  const icons=['🧙','⭐','🔥','💎'];
+  let r=0;for(let i=0;i<thresholds.length;i++)if(total>=thresholds[i])r=i;
+  return{label:labels[r],icon:icons[r],min:thresholds[r],max:thresholds[r+1]??99999,idx:r};
+}
+
+/* ════════════════════════════════════════
+   HOME SCREEN
+   ════════════════════════════════════════ */
+function renderHome(){
+  resetTheme();
+  const gr=getGlobalRank();
+  document.getElementById('home-avatar').textContent=gr.icon;
+  document.getElementById('home-rank').textContent=gr.label;
+  const xpIn=S.xp-gr.min, xpNeed=gr.max-gr.min;
+  document.getElementById('home-rank-sub').textContent=`${xpIn} / ${xpNeed} XP → rang suivant`;
+  document.getElementById('home-xp-bar').style.width=Math.min(100,xpIn/xpNeed*100)+'%';
+  document.getElementById('home-xp-val').textContent=S.xp;
+  document.getElementById('s-streak').textContent=S.bestStreak;
+  document.getElementById('s-correct').textContent=S.totalCorrect;
+  document.getElementById('s-sessions').textContent=S.sessions;
+
+  // levels grid
+  const grid=document.getElementById('levels-grid');
+  grid.innerHTML='';
+  Object.entries(DB).forEach(([k,d])=>{
+    const lxp=S.levelXP[k]||0;
+    const rank=getRankForLevel(k,lxp);
+    const nextXP=d.rankXP[rank.idx+1]??d.rankXP[rank.idx]+1;
+    const pct=Math.min(100,Math.round((lxp-rank.min)/(nextXP-rank.min)*100));
+    const card=document.createElement('div');
+    card.className='level-card';
+    card.style.cssText=`border-color:${d.color}30;--hover-glow:${d.color}`;
+    card.innerHTML=`
+      <div class="lv-badge">${d.badge}</div>
+      <div class="lv-name" style="color:${d.color}">${d.label}</div>
+      <div class="lv-desc">${d.desc}</div>
+      <div class="lv-prog">
+        <div class="lv-prog-txt"><span style="color:${d.color}">${rank.icon} ${rank.label}</span><span>${lxp} XP</span></div>
+        <div class="lv-prog-bar"><div class="lv-prog-fill" style="width:${pct}%;background:${d.color}"></div></div>
+      </div>`;
+    card.addEventListener('mouseenter',()=>card.style.borderColor=d.color);
+    card.addEventListener('mouseleave',()=>card.style.borderColor=d.color+'30');
+    card.onclick=()=>openLevel(k);
+    grid.appendChild(card);
   });
+
+  // badges
+  renderBadgesHome();
 }
 
-function renderBadges() {
-  const grid = document.getElementById('badge-grid');
-  grid.innerHTML = BADGES.map(b => {
-    const unlocked = state.unlockedBadges.includes(b.id);
-    return `<div class="badge-item ${unlocked?'':'locked'}">
-      <div class="badge-icon">${b.icon}</div>
-      <div class="badge-name">${b.name}</div>
-    </div>`;
+function renderBadgesHome(){
+  const grid=document.getElementById('badges-grid');
+  grid.innerHTML=BADGES.map(b=>{
+    const ok=S.unlockedBadges.includes(b.id);
+    return`<div class="badge-item ${ok?'':'locked'}"><div class="bi">${b.icon}</div><div class="bn">${b.name}</div></div>`;
   }).join('');
 }
 
-function getCurrentRank() {
-  for(let i=RANKS.length-1;i>=0;i--) if(state.xp >= RANKS[i].min) return RANKS[i];
-  return RANKS[0];
+/* ════════════════════════════════════════
+   LEVEL MENU
+   ════════════════════════════════════════ */
+function openLevel(lvl){
+  setTheme(lvl);
+  const d=DB[lvl];
+  const lxp=S.levelXP[lvl]||0;
+  const rank=getRankForLevel(lvl,lxp);
+
+  document.getElementById('lm-title').textContent=d.label;
+  document.getElementById('lm-xp').textContent=lxp+' XP';
+  document.getElementById('lm-icon').textContent=d.badge;
+  document.getElementById('lm-name').textContent=d.label+' — '+rank.label;
+  document.getElementById('lm-desc').textContent=d.desc;
+
+  // mastery chips
+  const chips=document.getElementById('lm-chips');
+  chips.innerHTML=Object.entries(d.cats).map(([ck,cv])=>{
+    const m=S.mastery[lvl+'_'+ck]||0;
+    return`<span class="chip">${cv.icon} ${cv.label}: <strong style="color:var(--lv);margin-left:4px">${m}%</strong></span>`;
+  }).join('');
+
+  // cat cards
+  const cards=document.getElementById('cat-cards');
+  cards.innerHTML=Object.entries(d.cats).map(([ck,cv])=>{
+    const m=S.mastery[lvl+'_'+ck]||0;
+    return`<div class="cat-card" onclick="startGame('${lvl}','${ck}')">
+      <div class="cc-icon">${cv.icon}</div>
+      <div class="cc-info">
+        <div class="cc-name">${cv.label}</div>
+        <div class="cc-desc">${cv.desc}</div>
+        <div class="cc-count">${cv.questions.length} questions disponibles</div>
+      </div>
+      <div class="cc-mastery">${m>0?m+'%':'–'}</div>
+    </div>`;
+  }).join('');
+
+  // defi
+  document.getElementById('defi-desc').textContent=`10 questions mixtes · 15 s par question · XP ×2 en cas de victoire`;
+
+  // store current level for defi
+  document.getElementById('defi-banner').dataset.lvl=lvl;
+  document.getElementById('defi-banner').querySelector('button').onclick=()=>startGame(lvl,'defi');
+
+  show('s-level');
 }
 
-// ===================== GAME =====================
-function startGame(mode) {
-  const questions = mode === 'defi' ? buildDefiPool()
-    : [...QUESTIONS[mode]].sort(() => Math.random()-.5).slice(0, 10);
+/* ════════════════════════════════════════
+   GAME LOGIC
+   ════════════════════════════════════════ */
+let timerInterval=null,timerSec=0;
+const CIRC=2*Math.PI*16; // r=16
 
-  session = {
-    mode, questions, qIdx: 0,
-    lives: 3, combo: 0, sessionXP: 0,
-    sessionCorrect: 0, sessionBestStreak: 0,
-    isDefi: mode === 'defi',
+function startGame(lvl, cat){
+  const d=DB[lvl];
+  setTheme(lvl);
+
+  let questions;
+  const isDefi = cat==='defi';
+
+  if(isDefi){
+    const all=[...d.cats.verbes.questions,...d.cats.accords.questions,...d.cats.homophones.questions];
+    questions=shuffle(all).slice(0,10);
+  } else {
+    questions=shuffle([...d.cats[cat].questions]).slice(0,10);
+  }
+
+  sess={
+    lvl, cat, isDefi, questions,
+    qIdx:0, lives:3, combo:0,
+    sessXP:0, sessCorrect:0, sessStreak:0, sessMaxStreak:0,
+    prevLevelXP: S.levelXP[lvl]||0,
   };
-  state.lastPerfect = false;
 
-  document.getElementById('game-cat-label').textContent =
-    mode === 'verbes' ? '⚔️ Terminaisons Verbales' :
-    mode === 'accords' ? '🛡️ Accords GN & GV' :
-    mode === 'homophones' ? '🔮 Homophones' : '⚡ Défi Chrono';
+  // UI
+  document.getElementById('g-cat-label').textContent=
+    isDefi ? '⚡ Défi Éclair – '+d.label :
+    d.badge+' '+d.label+' · '+d.cats[cat].label;
+  document.getElementById('g-timer-wrap').style.display=isDefi?'flex':'none';
 
-  showScreen('screen-game');
-  renderQuestion();
+  show('s-game');
+  renderQ();
 }
 
-function replayGame() { startGame(session.mode); }
+function renderQ(){
+  const q=sess.questions[sess.qIdx];
+  const total=sess.questions.length;
+  document.getElementById('g-prog').textContent=`Question ${sess.qIdx+1} / ${total}`;
+  document.getElementById('g-prog-fill').style.width=(sess.qIdx/total*100)+'%';
 
-function renderQuestion() {
-  const q = session.questions[session.qIdx];
-  const total = session.questions.length;
+  // hearts
+  const hd=document.getElementById('g-hearts');
+  hd.innerHTML=[0,1,2].map(i=>`<span class="heart ${i>=sess.lives?'lost':''}">❤️</span>`).join('');
 
-  document.getElementById('game-prog').textContent = `Question ${session.qIdx + 1} / ${total}`;
-  document.getElementById('progress-fill').style.width = (session.qIdx / total * 100) + '%';
+  // combo
+  const cb=document.getElementById('g-combo');
+  if(sess.combo>=2){cb.textContent=`🔥 Combo ×${sess.combo} !`;cb.className='combo-display show';}
+  else{cb.textContent='';cb.className='combo-display';}
 
-  // Hearts
-  const hd = document.getElementById('hearts-display');
-  hd.innerHTML = [0,1,2].map(i => `<span class="heart ${i >= session.lives ? 'lost' : ''}">❤️</span>`).join('');
+  // question
+  document.getElementById('q-type').textContent=q.type;
+  document.getElementById('q-text').innerHTML=q.text.replace('___','<span class="q-blank">___</span>');
+  document.getElementById('q-source').textContent=q.src||'';
+  document.getElementById('q-hint').textContent=q.hint;
 
-  // Combo
-  const cb = document.getElementById('combo-banner');
-  if(session.combo >= 2) {
-    cb.textContent = `🔥 Combo ×${session.combo} ! (+${session.combo > 3 ? 'Bonus XP max' : session.combo*5 + ' XP bonus'})`;
-    cb.className = 'combo-banner show';
-  } else { cb.className = 'combo-banner'; cb.textContent=''; }
-
-  // Question
-  document.getElementById('q-type').textContent = q.type;
-  const blankText = q.text.replace('___', `<span class="blank">___</span>`);
-  document.getElementById('q-text').innerHTML = blankText;
-  document.getElementById('q-hint').textContent = '💡 ' + q.hint;
-
-  // Options
-  const grid = document.getElementById('options-grid');
-  grid.innerHTML = q.opts.map((o, i) =>
-    `<button class="option-btn" onclick="answer(${i})">${o}</button>`
+  // options
+  const grid=document.getElementById('opts-grid');
+  grid.innerHTML=q.opts.map((o,i)=>
+    `<button class="opt" onclick="answer(${i})">${o}</button>`
   ).join('');
 
-  // Feedback
-  const fb = document.getElementById('feedback-block');
-  fb.className = 'feedback-block';
-  document.getElementById('next-btn').style.display = 'none';
-  document.getElementById('xp-toast').textContent = '';
+  // reset feedback
+  const fb=document.getElementById('feedback');
+  fb.className='feedback';
+  document.getElementById('next-btn').style.display='none';
+  const xt=document.getElementById('xp-toast');
+  xt.className='xp-toast';xt.textContent='';
 
-  // Timer
-  if(session.isDefi) {
-    document.getElementById('timer-wrap').style.display = 'flex';
-    startTimer();
-  } else {
-    document.getElementById('timer-wrap').style.display = 'none';
+  // timer
+  if(sess.isDefi){
     clearTimer();
+    timerSec=15;
+    updateTimer();
+    timerInterval=setInterval(()=>{
+      timerSec--;updateTimer();
+      if(timerSec<=0){clearTimer();answer(-1);}
+    },1000);
   }
 }
 
-function answer(idx) {
-  clearTimer();
-  const q = session.questions[session.qIdx];
-  const btns = document.querySelectorAll('.option-btn');
-  btns.forEach(b => b.disabled = true);
+function updateTimer(){
+  const pct=timerSec/15;
+  const offset=CIRC*(1-pct);
+  const fg=document.getElementById('tr-fg');
+  if(!fg)return;
+  fg.style.strokeDashoffset=offset;
+  fg.style.stroke=timerSec<=5?'#ff4650':timerSec<=8?'#fb923c':'var(--lv)';
+  document.getElementById('tr-val').textContent=timerSec;
+}
+function clearTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
 
-  const correct = idx === q.ans;
+function answer(idx){
+  clearTimer();
+  const q=sess.questions[sess.qIdx];
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+
+  const correct=idx===q.ans;
   btns[q.ans].classList.add('correct');
-  if(!correct) {
-    btns[idx].classList.add('wrong');
-    session.lives--;
-    session.combo = 0;
+  if(!correct&&idx>=0) btns[idx].classList.add('wrong');
+
+  if(correct){
+    sess.combo++;sess.sessCorrect++;
+    sess.sessStreak++;
+    if(sess.sessStreak>sess.sessMaxStreak)sess.sessMaxStreak=sess.sessStreak;
+    const bonus=Math.min((sess.combo-1)*5,25);
+    const base=10;
+    let gain=(base+bonus)*(sess.isDefi?2:1);
+    sess.sessXP+=gain;
+    const xt=document.getElementById('xp-toast');
+    xt.textContent=`+${gain} XP${sess.combo>1?' 🔥 Combo !':''}`;
+    xt.className='xp-toast show';
   } else {
-    session.combo++;
-    session.sessionCorrect++;
-    if(session.combo > session.sessionBestStreak) session.sessionBestStreak = session.combo;
+    sess.lives--;sess.combo=0;sess.sessStreak=0;
+    if(idx>=0) btns[idx].classList.add('wrong');
+    if(btns[q.ans]) btns[q.ans].classList.add('reveal');
+    // audio: wrong sound via web audio
+    playTone(220,.15,'sawtooth');
   }
 
-  // XP
-  let xpGain = 0;
-  if(correct) {
-    xpGain = 10 + Math.min(session.combo - 1, 4) * 5;
-    if(session.isDefi) xpGain *= 2;
-    session.sessionXP += xpGain;
-    document.getElementById('xp-toast').textContent = `+${xpGain} XP ✨`;
-  }
+  if(correct) playTone(880,.1,'sine');
 
-  // Feedback
-  const fb = document.getElementById('feedback-block');
-  fb.className = `feedback-block show ${correct ? 'ok' : 'ko'}`;
-  document.getElementById('feedback-title').textContent = correct ? '✅ Correct !' : '❌ Pas tout à fait…';
-  document.getElementById('feedback-expl').innerHTML = q.expl;
+  // feedback
+  const fb=document.getElementById('feedback');
+  document.getElementById('fb-title').innerHTML=correct?'✅ Correct !':'❌ Pas tout à fait…';
+  document.getElementById('fb-text').innerHTML=q.expl;
+  fb.className=`feedback show ${correct?'ok':'ko'}`;
 
-  // Reveal correct if wrong
-  if(!correct) btns[q.ans].classList.add('reveal');
-
-  document.getElementById('next-btn').style.display = 'block';
-
-  // Game over check
-  if(session.lives <= 0) {
-    document.getElementById('next-btn').textContent = 'Voir les résultats →';
-    document.getElementById('next-btn').onclick = endGame;
-  } else {
-    document.getElementById('next-btn').textContent = session.qIdx < session.questions.length-1 ? 'Question suivante →' : 'Voir les résultats →';
-    document.getElementById('next-btn').onclick = () => {
-      if(session.qIdx < session.questions.length - 1) nextQuestion();
-      else endGame();
-    };
-  }
+  const nb=document.getElementById('next-btn');
+  nb.style.display='block';
+  const isLast=sess.qIdx>=sess.questions.length-1;
+  const gameOver=sess.lives<=0;
+  nb.textContent=(isLast||gameOver)?'Voir les résultats →':'Question suivante →';
+  nb.onclick=()=>{
+    if(isLast||gameOver) endGame();
+    else nextQ();
+  };
 }
 
-function nextQuestion() {
-  session.qIdx++;
-  renderQuestion();
-}
+function nextQ(){sess.qIdx++;renderQ();}
+function replayGame(){startGame(sess.lvl,sess.cat);}
 
-function endGame() {
+function endGame(){
   clearTimer();
-  const total = session.questions.length;
-  const correct = session.sessionCorrect;
-  const pct = Math.round(correct / total * 100);
+  const total=sess.questions.length;
+  const pct=Math.round(sess.sessCorrect/total*100);
+  const perfect=sess.sessCorrect===total&&sess.lives===3;
 
-  // Update state
-  const prevRank = getCurrentRank();
-  state.xp += session.sessionXP;
-  state.totalCorrect += correct;
-  if(session.sessionBestStreak > state.bestStreak) state.bestStreak = session.sessionBestStreak;
-  if(session.mode !== 'defi') {
-    state.mastery[session.mode] = Math.max(state.mastery[session.mode] || 0, pct);
+  // update state
+  const prevGR=getGlobalRank();
+  const prevLR=getRankForLevel(sess.lvl,S.levelXP[sess.lvl]||0);
+
+  S.xp+=sess.sessXP;
+  S.levelXP[sess.lvl]=(S.levelXP[sess.lvl]||0)+sess.sessXP;
+  S.totalCorrect+=sess.sessCorrect;
+  S.totalWrong+=(total-sess.sessCorrect);
+  if(sess.sessMaxStreak>S.bestStreak)S.bestStreak=sess.sessMaxStreak;
+  S.sessions++;
+  if(!S.mastery) S.mastery={};
+  if(sess.cat!=='defi'){
+    const key=sess.lvl+'_'+sess.cat;
+    S.mastery[key]=Math.max(S.mastery[key]||0,pct);
   }
-  state.lastPerfect = (correct === total && session.lives === 3);
+  if(perfect){
+    if(!S.perfects)S.perfects={};
+    S.perfects[sess.lvl]=(S.perfects[sess.lvl]||0)+1;
+  }
+  if(sess.isDefi&&pct>=70) S.defiWins=(S.defiWins||0)+1;
 
-  // Badge check
-  const newBadges = [];
-  BADGES.forEach(b => {
-    if(!state.unlockedBadges.includes(b.id) && b.cond(state)) {
-      state.unlockedBadges.push(b.id);
+  // badge check
+  if(!S.unlockedBadges)S.unlockedBadges=[];
+  const newBadges=[];
+  BADGES.forEach(b=>{
+    if(!S.unlockedBadges.includes(b.id)&&b.cond(S)){
+      S.unlockedBadges.push(b.id);
       newBadges.push(b);
     }
   });
 
-  // Result screen
-  const emoji = pct === 100 ? '💎' : pct >= 80 ? '🏆' : pct >= 60 ? '⭐' : pct >= 40 ? '📖' : '📚';
-  const title = pct === 100 ? 'Parfait !' : pct >= 80 ? 'Excellent !' : pct >= 60 ? 'Bien joué !' : pct >= 40 ? 'Continue !' : 'À réviser…';
-  document.getElementById('result-emoji').textContent = emoji;
-  document.getElementById('result-title').textContent = title;
-  document.getElementById('result-sub').textContent = `${correct}/${total} bonnes réponses • ${session.sessionXP} XP gagnés`;
-  document.getElementById('r-correct').textContent = `${correct}/${total}`;
-  document.getElementById('r-xp').textContent = '+' + session.sessionXP;
-  document.getElementById('r-streak').textContent = session.sessionBestStreak;
+  save();
 
-  // New badges display
-  if(newBadges.length) {
-    document.getElementById('result-badges').innerHTML =
-      `<div style="text-align:center;margin:10px 0">
-        <div style="font-size:.75rem;color:var(--gold);letter-spacing:1px;margin-bottom:8px">🏅 NOUVEAUX PARCHEMINS</div>
-        <div style="display:flex;gap:10px;justify-content:center">
-          ${newBadges.map(b => `<div style="background:rgba(240,192,64,.1);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;text-align:center">
-            <div style="font-size:1.6rem">${b.icon}</div>
-            <div style="font-size:.7rem;color:var(--gold);margin-top:4px">${b.name}</div>
-          </div>`).join('')}
-        </div>
-      </div>`;
-  } else {
-    document.getElementById('result-badges').innerHTML = '';
+  // result UI
+  const emoji=perfect?'💎':pct>=80?'🏆':pct>=60?'⭐':pct>=40?'📖':'📚';
+  const title=perfect?'Parfait !':pct>=80?'Excellent !':pct>=60?'Bien joué !':pct>=40?'Continue !':'À réviser…';
+  document.getElementById('r-emoji').textContent=emoji;
+  document.getElementById('r-title').textContent=title;
+  document.getElementById('r-sub').textContent=`${sess.sessCorrect}/${total} bonnes réponses • ${sess.sessXP} XP`;
+  document.getElementById('r-correct').textContent=`${sess.sessCorrect}/${total}`;
+  document.getElementById('r-xp').textContent='+'+sess.sessXP;
+  document.getElementById('r-streak').textContent=sess.sessMaxStreak;
+
+  // new badges
+  const nbEl=document.getElementById('new-badges');
+  if(newBadges.length){
+    nbEl.style.display='block';
+    document.getElementById('new-badges-row').innerHTML=newBadges.map(b=>
+      `<div class="badge-won"><div class="bi">${b.icon}</div><div class="bn">${b.name}</div></div>`
+    ).join('');
+  } else { nbEl.style.display='none'; }
+
+  show('s-result');
+
+  // confetti on perfect or great score
+  if(pct>=80&&typeof confetti==='function'){
+    const d=DB[sess.lvl];
+    confetti({particleCount:80,spread:60,origin:{y:.6},colors:['#fff',d.color,d.color2]});
   }
 
-  showScreen('screen-result');
-
-  // Level up check
-  const newRank = getCurrentRank();
-  if(newRank !== prevRank) {
-    setTimeout(() => showLevelUp(newRank), 500);
-  } else if(newBadges.length) {
-    setTimeout(() => showNotif('🏅 Parchemin débloqué !', newBadges.map(b => b.icon + ' ' + b.name).join(', ')), 400);
+  // level-up check
+  const newLR=getRankForLevel(sess.lvl,S.levelXP[sess.lvl]);
+  if(newLR.idx>prevLR.idx){
+    setTimeout(()=>showLU(newLR),600);
+  } else if(newBadges.length){
+    setTimeout(()=>toast('🏅 Parchemin débloqué !',newBadges.map(b=>b.icon+' '+b.name).join(', ')),500);
   }
-
-  updateHomeUI();
-  renderBadges();
 }
 
-function showLevelUp(rank) {
-  document.getElementById('lu-icon').textContent = rank.icon;
-  document.getElementById('lu-rank').textContent = rank.name;
-  document.getElementById('lu-sub').textContent = 'Nouveau rang atteint ! Ton grimoire s\'ouvre sur de nouvelles pages…';
-  document.getElementById('levelup-overlay').classList.add('show');
-}
-function closeLevelUp() {
-  document.getElementById('levelup-overlay').classList.remove('show');
+function confirmQuit(){
+  if(confirm('Abandonner cette session ? Ta progression ne sera pas sauvegardée.')){
+    clearTimer();show('s-level');
+  }
 }
 
-// ===================== TIMER =====================
-function startTimer() {
-  timerSec = TIMER_MAX;
-  updateTimerUI();
-  clearTimer();
-  timerInterval = setInterval(() => {
-    timerSec--;
-    updateTimerUI();
-    if(timerSec <= 0) {
-      clearTimer();
-      // Time's up — auto wrong answer
-      answer(-1);
-    }
-  }, 1000);
+/* ════════════════════════════════════════
+   AUDIO (subtle, opt-in)
+   ════════════════════════════════════════ */
+let audioCtx=null;
+function getAudio(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
 }
-function clearTimer() { if(timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
-function updateTimerUI() {
-  const circle = document.getElementById('timer-circle');
-  const val = document.getElementById('timer-val');
-  if(!circle) return;
-  const pct = timerSec / TIMER_MAX;
-  circle.style.strokeDashoffset = CIRC * (1 - pct);
-  circle.style.stroke = timerSec <= 5 ? 'var(--red)' : timerSec <= 8 ? 'var(--gold)' : 'var(--blue)';
-  val.textContent = timerSec;
+function playTone(freq,dur,type='sine'){
+  try{
+    const a=getAudio();
+    const osc=a.createOscillator();
+    const gain=a.createGain();
+    osc.connect(gain);gain.connect(a.destination);
+    osc.type=type;osc.frequency.setValueAtTime(freq,a.currentTime);
+    gain.gain.setValueAtTime(.08,a.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);
+    osc.start();osc.stop(a.currentTime+dur);
+  }catch(e){}
 }
 
-// ===================== NAV =====================
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-function goHome() {
-  clearTimer();
-  showScreen('screen-home');
-  updateHomeUI();
-}
+/* ════════════════════════════════════════
+   UTILS
+   ════════════════════════════════════════ */
+function shuffle(a){return a.sort(()=>Math.random()-.5);}
 
-// ===================== NOTIF =====================
-function showNotif(title, body) {
-  document.getElementById('notif-title').textContent = title;
-  document.getElementById('notif-body').textContent = body;
-  const el = document.getElementById('notif');
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 3200);
-}
-
-// ===================== START =====================
-init();
+/* ════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════ */
+renderHome();
 </script>
 </body>
 </html>
